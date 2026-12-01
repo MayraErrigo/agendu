@@ -92,7 +92,13 @@ async function Contenido() {
             <p className="text-center text-xs text-suave">Muy pronto vas a poder suscribirte desde acá.</p>
           </>
         )}
-        <p className="text-xs text-suave">Cancelás cuando quieras.</p>
+            <p className="text-xs text-suave">
+          Cancelás cuando quieras. Al suscribirte aceptás los{" "}
+          <Link href="/terminos" className="font-semibold text-acento hover:underline">
+            Términos y condiciones
+          </Link>
+          .
+        </p>
       </section>
     </>
   );

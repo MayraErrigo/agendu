@@ -1,13 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import Logo from "@/components/Logo";
-import { MAIL_CONTACTO } from "@/lib/contacto";
+import { MAIL_CONTACTO, TITULAR_CUIT, TITULAR_NOMBRE } from "@/lib/contacto";
 
 export const metadata: Metadata = {
   title: "Política de privacidad · Agendu",
 };
 
-const ACTUALIZADA = "26 de noviembre de 2026";
+const ACTUALIZADA = "1 de diciembre de 2026";
+
 // Política de privacidad: qué datos guarda Agendu, para qué y cómo pedir que se borren.
 export default function PrivacidadPage() {
   return (
@@ -28,17 +29,30 @@ export default function PrivacidadPage() {
           para qué y qué podés hacer con ellos.
         </p>
       </Seccion>
-        <Seccion titulo="Proyecto independiente">
-          <p>
-            Agendu es una aplicación independiente: no es una aplicación oficial de la Universidad Tecnológica Nacional
-            (UTN) ni de la Facultad Regional Córdoba.
-          </p>
-          <p>
-            Los planes de estudio, las materias y las correlativas que muestra la app son información pública: salen de la
-            oferta académica que publica la facultad, de las ordenanzas del Consejo Superior de la UTN y de los cuadros del
-            CET. Podemos cometer errores al cargarlos; ante cualquier duda, la información oficial es la de tu facultad.
-          </p>
+
+      <Seccion titulo="Responsable de tus datos">
+        <p>
+          La responsable de los datos que guarda Agendu es <strong>{TITULAR_NOMBRE}</strong>, CUIT{" "}
+          <strong>{TITULAR_CUIT}</strong>. Para cualquier consulta sobre tus datos, escribinos a{" "}
+          <a href={`mailto:${MAIL_CONTACTO}`} className="font-semibold text-acento hover:underline">
+            {MAIL_CONTACTO}
+          </a>
+          .
+        </p>
       </Seccion>
+
+      <Seccion titulo="Proyecto independiente">
+        <p>
+          Agendu es una aplicación independiente: no es una aplicación oficial de la Universidad Tecnológica Nacional
+          (UTN) ni de la Facultad Regional Córdoba.
+        </p>
+        <p>
+          Los planes de estudio, las materias y las correlativas que muestra la app son información pública: salen de la
+          oferta académica que publica la facultad, de las ordenanzas del Consejo Superior de la UTN y de los cuadros del
+          CET. Podemos cometer errores al cargarlos; ante cualquier duda, la información oficial es la de tu facultad.
+        </p>
+      </Seccion>
+
       <Seccion titulo="Qué datos guardamos">
         <ul className="list-disc space-y-1 pl-5">
           <li>
@@ -55,7 +69,7 @@ export default function PrivacidadPage() {
           <li>
             <strong>Tus archivos:</strong> los apuntes, resúmenes y demás archivos que subís.
           </li>
-                    <li>
+          <li>
             <strong>Tu calendario conectado (si lo conectás):</strong> el link del calendario de la UV, Google, Apple u
             Outlook que pegás, para buscar tus fechas cuando vos lo pedís. Solo leemos las fechas: nunca escribimos ni
             cambiamos nada en ese calendario, y solo traemos las que elegís. El link funciona como una clave: no lo
@@ -63,7 +77,7 @@ export default function PrivacidadPage() {
             el momento.
           </li>
         </ul>
-        <p>No pedimos datos sensibles (salud, religión, opiniones políticas, etc.) ni datos de tarjetas.</p>
+        <p>No pedimos datos sensibles (salud, religión, opiniones políticas, etc.) y no guardamos datos de tarjetas.</p>
       </Seccion>
 
       <Seccion titulo="Para qué los usamos">
@@ -91,6 +105,13 @@ export default function PrivacidadPage() {
           </li>
           <li>
             <strong>Vercel:</strong> donde funciona la app.
+          </li>
+          <li>
+            <strong>Google:</strong> solo si elegís entrar con tu cuenta de Google.
+          </li>
+          <li>
+            <strong>Mercado Pago:</strong> solo si contratás el plan completo. El pago lo procesa Mercado Pago: nosotros
+            no vemos ni guardamos los datos de tu tarjeta, solo si el pago se acreditó.
           </li>
           <li>
             <strong>Have I Been Pwned:</strong> al crear o cambiar tu contraseña, revisamos que no figure en

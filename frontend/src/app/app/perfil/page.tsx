@@ -148,6 +148,7 @@ async function Contenido() {
         <span className="text-xs font-semibold uppercase tracking-wider text-suave">Sobre Agendu</span>
         <p className="text-sm text-suave">Agendu es una aplicación independiente de la universidad.</p>
         <div className="flex flex-col gap-2">
+                   <Opcion href="/terminos" texto="Términos y condiciones" />
           <Opcion href="/privacidad" texto="Política de privacidad" />
           <Opcion href="/arrepentimiento" texto="Botón de arrepentimiento" detalle="Cancelar dentro de los 10 días de contratar" />
         </div>

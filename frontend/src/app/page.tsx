@@ -113,6 +113,7 @@ export default function Landing() {
         <div className="lp-wrap">
           <p className="lp-aviso">Agendu es una aplicación independiente de la universidad.</p>
           <nav aria-label="Legales" className="lp-legales">
+                     <Link href="/terminos">Términos</Link>
             <Link href="/privacidad">Privacidad</Link>
             <Link href="/arrepentimiento">Botón de arrepentimiento</Link>
           </nav>
