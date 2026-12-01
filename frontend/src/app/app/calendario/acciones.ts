@@ -144,6 +144,12 @@ export async function traerFechas(elegidas: Elegida[], descartadas: string[]): P
   const { supabase, usuarioId, planId, regionalId } = datos;
   if (elegidas.length > 300 || descartadas.length > 1000) return { error: "Son demasiadas fechas de una vez." };
 
+  // Traer fechas del calendario conectado es del plan completo.
+  const { data: perfilPlan } = await supabase.from("perfiles").select("plan").eq("id", usuarioId).maybeSingle();
+  if (perfilPlan?.plan !== "completo") {
+    return { error: "Traer tus fechas de la UV es del plan completo." };
+  }
+
   const { data: conexion } = await supabase
     .from("conexiones_calendario")
     .select("origen")

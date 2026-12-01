@@ -72,7 +72,7 @@ export default function Landing() {
                 <ul>
                   <li>Tu plan de estudios y tus correlativas</li>
                   <li>Avance, promedio y qué podés cursar y rendir</li>
-                  <li>Tareas, parciales y fechas en 1 materia</li>
+                             <li>Tareas, parciales y fechas en 2 materias por cuatrimestre</li>
                   <li>Hasta 7 archivos</li>
                   <li>Conectás la UV y ves cuántas fechas encontramos</li>
                                   <li className="lp-no">Tareas, parciales y fechas en todas tus materias</li>

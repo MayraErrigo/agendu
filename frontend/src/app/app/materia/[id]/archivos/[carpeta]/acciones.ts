@@ -6,6 +6,7 @@ import { validarMateria } from "@/lib/datos/sesion";
 import { esCarpetaFija } from "@/lib/logica/carpetas";
 import { coincideFirma, extensionDe, formatearTamano, MAXIMO_POR_VEZ, nombreSinExtension, TIPOS } from "@/lib/logica/archivos";
 import { buscarRepetido, type Repetido } from "@/lib/logica/repetidos";
+import { mensajeDeLimite } from "@/lib/logica/limites";
 
 type Supabase = Extract<Awaited<ReturnType<typeof validarMateria>>, { supabase: unknown }>["supabase"];
 
@@ -41,6 +42,7 @@ async function espacio(supabase: Supabase, usuarioId: string) {
     maxArchivo: Number(perfil?.max_archivo_bytes ?? 10485760),
   };
 }
+
 // Antes de subir: ¿alguno de los archivos ya está en esta carpeta? (mismo nombre; y si además pesa lo mismo, es el mismo)
 export async function revisarRepetidos(
   materiaId: string,
@@ -144,7 +146,7 @@ export async function prepararSubida(
       .select("id")
       .single();
     if (error || !fila) {
-      resultados.push({ ok: false, error: "No pudimos prepararlo. Probá de nuevo." });
+      resultados.push({ ok: false, error: mensajeDeLimite(error?.message) ?? "No pudimos prepararlo. Probá de nuevo." });
       continue;
     }
     ocupado += tamano;

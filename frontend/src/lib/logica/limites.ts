@@ -21,6 +21,15 @@ export function mensajeDeLimite(mensaje: string | null | undefined): string | nu
   if (mensaje.includes("limite_materias_propias")) {
     return `Llegaste al máximo de ${LIMITES.materiasPropias} materias agregadas. Si te falta alguna del plan, avisanos desde Reportar un error.`;
   }
+  if (mensaje.includes("limite_plan_materia")) {
+    return "Con el plan gratis podés usar tareas, parciales y fechas en 2 materias por cuatrimestre. Pasate al plan completo para usarlo en todas.";
+  }
+  if (mensaje.includes("limite_plan_archivos")) {
+    return "El plan gratis permite hasta 7 archivos. Con el plan completo subís todos los que quieras.";
+  }
+  if (mensaje.includes("limite_materia_libre")) {
+    return "Ya elegiste tus 2 materias de este cuatrimestre. Vas a poder elegir otras el próximo.";
+  }
   if (mensaje.includes("limite_reportes")) {
     return "Ya nos mandaste varios mensajes hoy. Probá de nuevo mañana.";
   }

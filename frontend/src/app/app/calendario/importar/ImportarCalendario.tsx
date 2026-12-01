@@ -70,9 +70,11 @@ type Fila = Propuesta & { elegida: boolean };
 export default function ImportarCalendario({
   materias,
   conectado,
+  completo,
 }: {
   materias: Materia[];
   conectado: { origen: string; link: string; ultimaBusqueda: string | null; error: string | null } | null;
+  completo: boolean; // plan completo: puede traer las fechas; con el gratis solo las ve
 }) {
   const [paso, setPaso] = useState<"conectar" | "revisar" | "listo">("conectar");
   const [otroLink, setOtroLink] = useState(!conectado);
@@ -259,21 +261,40 @@ export default function ImportarCalendario({
         )}
 
         <div className="fixed inset-x-0 bottom-16 z-10 mx-auto flex max-w-md flex-col gap-1 bg-linear-to-t from-fondo from-70% to-transparent px-5 pb-4 pt-6">
-          {sinMateria && <p className="text-center text-xs font-semibold text-error">Elegí la materia de las fechas marcadas en rojo.</p>}
-          <button
-            type="button"
-            disabled={trabajando || sinMateria || filas.length === 0}
-            onClick={traer}
-            className="h-14 rounded-2xl bg-acento font-semibold text-white transition hover:bg-acento-hover disabled:opacity-50"
-          >
-            {trabajando
-              ? "Guardando…"
-              : elegidas.length === 0
-                ? "No traer ninguna"
-                : elegidas.length === 1
-                  ? "Traer 1 fecha"
-                  : `Traer ${elegidas.length} fechas`}
-          </button>
+          {!completo ? (
+            // Plan gratis: ve lo que encontramos, pero para traerlas necesita el plan completo.
+            <>
+              {filas.length > 0 && (
+                <p className="text-center text-xs font-semibold text-suave">
+                  Traer tus fechas de la UV y mantenerlas al día es del plan completo.
+                </p>
+              )}
+              <Link
+                href="/app/planes"
+                className="flex h-14 items-center justify-center rounded-2xl bg-acento font-semibold text-white transition hover:bg-acento-hover"
+              >
+                {filas.length === 1 ? "Traer 1 fecha con el plan completo" : `Traer ${filas.length} fechas con el plan completo`}
+              </Link>
+            </>
+          ) : (
+            <>
+              {sinMateria && <p className="text-center text-xs font-semibold text-error">Elegí la materia de las fechas marcadas en rojo.</p>}
+              <button
+                type="button"
+                disabled={trabajando || sinMateria || filas.length === 0}
+                onClick={traer}
+                className="h-14 rounded-2xl bg-acento font-semibold text-white transition hover:bg-acento-hover disabled:opacity-50"
+              >
+                {trabajando
+                  ? "Guardando…"
+                  : elegidas.length === 0
+                    ? "No traer ninguna"
+                    : elegidas.length === 1
+                      ? "Traer 1 fecha"
+                      : `Traer ${elegidas.length} fechas`}
+              </button>
+            </>
+          )}
         </div>
       </div>
     );

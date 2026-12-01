@@ -6,8 +6,8 @@ import { obtenerUso } from "@/lib/datos/archivos";
 import { obtenerConexion } from "@/lib/datos/conexion";
 import { estadoConexion, haceCuanto } from "@/lib/logica/conexion";
 import { hoyEnArgentina } from "@/lib/logica/fechas";
-import CambiarContrasena from "@/components/CambiarContrasena";
 import BarraEspacio from "@/components/BarraEspacio";
+import CambiarContrasena from "@/components/CambiarContrasena";
 import EditarNombre from "./EditarNombre";
 
 // Pantalla Perfil: los datos del alumno, su carrera y la salida.
@@ -24,6 +24,7 @@ export default function PerfilPage() {
 
 type Perfil = {
   nombre: string | null;
+  plan: string | null;
   regionales: { nombre: string; sigla: string } | null;
   planes: { nombre: string; carreras: { nombre: string } } | null;
 };
@@ -39,14 +40,15 @@ async function Contenido() {
 
   const { data } = await supabase
     .from("perfiles")
-    .select("nombre, regionales ( nombre, sigla ), planes ( nombre, carreras ( nombre ) )")
+    .select("nombre, plan, regionales ( nombre, sigla ), planes ( nombre, carreras ( nombre ) )")
     .eq("id", user.id)
     .maybeSingle();
   const perfil = data as unknown as Perfil | null;
   const [uso, conexion] = await Promise.all([obtenerUso(user.id), obtenerConexion(user.id)]);
   const estado = conexion ? estadoConexion(conexion, hoyEnArgentina()) : null;
-    // Solo las cuentas con mail tienen contraseña en Agendu (las de Google no).
+  // Solo las cuentas con mail tienen contraseña en Agendu (las de Google no).
   const conContrasena = user.identities?.some((i) => i.provider === "email") ?? false;
+
   return (
     <>
       {/* Datos personales */}
@@ -80,9 +82,9 @@ async function Contenido() {
           <Opcion href="/app/reportar" texto="Reportar un error en el plan" />
           <Opcion href="/app/opinion" texto="Mandanos tu opinión" detalle="Qué te gusta, qué no se entiende o qué te falta" />
         </div>
-
       </section>
-            {/* Calendario conectado */}
+
+      {/* Calendario conectado */}
       <section className="flex flex-col gap-3 rounded-3xl bg-superficie p-5 shadow-sm">
         <div className="flex flex-col gap-0.5">
           <span className="text-xs font-semibold uppercase tracking-wider text-suave">Calendario conectado</span>
@@ -107,7 +109,8 @@ async function Contenido() {
           detalle={conexion ? undefined : "O de Google, Apple u Outlook"}
         />
       </section>
-        {/* Contraseña */}
+
+      {/* Contraseña */}
       {conContrasena && (
         <details className="group rounded-3xl bg-superficie p-5 shadow-sm">
           <summary className="flex cursor-pointer list-none items-center justify-between font-bold">
@@ -121,19 +124,35 @@ async function Contenido() {
           </div>
         </details>
       )}
+
+      {/* Plan */}
+      <section className="flex flex-col gap-3 rounded-3xl bg-superficie p-5 shadow-sm">
+        <div className="flex flex-col gap-0.5">
+          <span className="text-xs font-semibold uppercase tracking-wider text-suave">Tu plan</span>
+          <span className="font-bold leading-snug">{perfil?.plan === "completo" ? "Completo" : "Gratis"}</span>
+        </div>
+        <Opcion
+          href="/app/planes"
+          texto={perfil?.plan === "completo" ? "Ver mi plan" : "Ver el plan completo"}
+          detalle={perfil?.plan === "completo" ? undefined : "Tareas, parciales, fechas y archivos en todas tus materias"}
+        />
+      </section>
+
       {/* Espacio para archivos */}
       <section className="rounded-3xl bg-superficie p-5 shadow-sm">
         <BarraEspacio usado={uso.usado} limite={uso.limite} />
       </section>
+
       {/* Legales */}
       <section className="flex flex-col gap-3 rounded-3xl bg-superficie p-5 shadow-sm">
         <span className="text-xs font-semibold uppercase tracking-wider text-suave">Sobre Agendu</span>
-                <p className="text-sm text-suave">Agendu es una aplicación independiente de la universidad.</p>
+        <p className="text-sm text-suave">Agendu es una aplicación independiente de la universidad.</p>
         <div className="flex flex-col gap-2">
           <Opcion href="/privacidad" texto="Política de privacidad" />
           <Opcion href="/arrepentimiento" texto="Botón de arrepentimiento" detalle="Cancelar dentro de los 10 días de contratar" />
         </div>
       </section>
+
       {/* Salir */}
       <form action="/auth/salir" method="post">
         <button

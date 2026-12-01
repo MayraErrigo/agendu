@@ -24,7 +24,7 @@ export async function obtenerUso(usuarioId: string): Promise<Uso> {
   ]);
   return {
     usado: (archivos ?? []).reduce((total, a) => total + Number(a.tamano), 0),
-    limite: Number(perfil?.limite_bytes ?? 52428800),
+       limite: Number(perfil?.limite_bytes ?? 20971520),
     maxArchivo: Number(perfil?.max_archivo_bytes ?? 10485760),
   };
 }

@@ -38,7 +38,7 @@ async function Contenido() {
   }
   const { data: perfil } = await supabase
     .from("perfiles")
-    .select("plan_id, regional_id")
+    .select("plan_id, regional_id, plan")
     .eq("id", user.id)
     .maybeSingle();
   if (!perfil?.plan_id) {
@@ -68,6 +68,7 @@ async function Contenido() {
   return (
     <ImportarCalendario
       materias={lista}
+      completo={perfil.plan === "completo"}
       conectado={
         conexion
           ? {
