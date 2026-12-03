@@ -7,7 +7,7 @@ export const metadata: Metadata = {
   title: "Política de privacidad · Agendu",
 };
 
-const ACTUALIZADA = "1 de diciembre de 2026";
+const ACTUALIZADA = "2 de diciembre de 2026";
 
 // Política de privacidad: qué datos guarda Agendu, para qué y cómo pedir que se borren.
 export default function PrivacidadPage() {
@@ -134,15 +134,17 @@ export default function PrivacidadPage() {
 
       <Seccion titulo="Cuánto tiempo los guardamos">
         <p>
-          Mientras tengas tu cuenta. Si pedís que la borremos, eliminamos tu cuenta, tus datos y tus archivos dentro de
-          los 30 días.
+                    Mientras tengas tu cuenta. Podés borrarla cuando quieras desde <strong>Perfil → Borrar mi cuenta</strong>: en
+          ese momento se borran tu cuenta, tus datos y tus archivos. Los reportes y opiniones que nos mandaste quedan
+          guardados, pero sin tu nombre ni tu mail, así que ya no se pueden relacionar con vos.
         </p>
       </Seccion>
 
       <Seccion titulo="Tus derechos">
         <p>
-          Podés pedirnos en cualquier momento <strong>ver, corregir o borrar</strong> tus datos, o borrar tu cuenta
-          completa. Escribinos a{" "}
+                   Podés ver y corregir tus datos desde la app, y borrar tu cuenta completa desde{" "}
+          <strong>Perfil → Borrar mi cuenta</strong>, cuando quieras. También podés pedirnos que veamos, corrijamos o
+          borremos tus datos escribiéndonos a{" "}
           <a href={`mailto:${MAIL_CONTACTO}`} className="font-semibold text-acento hover:underline">
             {MAIL_CONTACTO}
           </a>{" "}

@@ -9,6 +9,7 @@ import { hoyEnArgentina } from "@/lib/logica/fechas";
 import BarraEspacio from "@/components/BarraEspacio";
 import CambiarContrasena from "@/components/CambiarContrasena";
 import EditarNombre from "./EditarNombre";
+import BorrarCuenta from "./BorrarCuenta";
 
 // Pantalla Perfil: los datos del alumno, su carrera y la salida.
 export default function PerfilPage() {
@@ -160,9 +161,14 @@ async function Contenido() {
           type="submit"
           className="h-14 w-full rounded-2xl border border-linea bg-superficie font-semibold text-error transition hover:bg-error-claro"
         >
-          Cerrar sesión
+                    Cerrar sesión
         </button>
       </form>
+
+      {/* Borrar la cuenta (es decisión del alumno) */}
+      <div className="flex flex-col pb-6">
+               <BorrarCuenta conContrasena={conContrasena} />
+      </div>
     </>
   );
 }

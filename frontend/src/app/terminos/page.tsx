@@ -8,7 +8,7 @@ export const metadata: Metadata = {
   title: "Términos y condiciones · Agendu",
 };
 
-const ACTUALIZADA = "1 de diciembre de 2026";
+const ACTUALIZADA = "2 de diciembre de 2026";
 
 // Términos y condiciones: qué es Agendu, qué incluye cada plan, cómo se paga y cómo se da de baja.
 export default function TerminosPage() {
@@ -129,8 +129,11 @@ export default function TerminosPage() {
             permiso para hacerlo. Si lo hacés, podemos borrarlo y suspender tu cuenta.
           </li>
           <li>No podés intentar acceder a datos de otros usuarios ni usar la app de forma que la perjudique.</li>
-          <li>Podés borrar tu cuenta cuando quieras, escribiéndonos a {mail}.</li>
-        </ul>
+          <li>
+            Podés borrar tu cuenta cuando quieras desde Perfil → Borrar mi cuenta. Se borra en el momento, con todo lo
+            que cargaste y tus archivos, y no se puede deshacer.
+          </li>
+           </ul>
       </Seccion>
 
       <Seccion titulo="8. Funcionamiento del servicio">

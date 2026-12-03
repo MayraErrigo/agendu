@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 
 export type EstadoGuardado = { error?: string; ok?: boolean } | null;
@@ -23,4 +24,58 @@ export async function guardarNombre(_anterior: EstadoGuardado, formulario: FormD
 
   revalidatePath("/app", "layout");
   return { ok: true };
+}
+
+// Borra la cuenta del alumno y todo lo suyo. Es su decisión: no pasa por nosotras.
+// Antes confirma que es el dueño: con su contraseña, o (si entra con Google) habiendo vuelto a entrar con Google
+// hace menos de 5 minutos. Después: 1) borra sus archivos; 2) la base borra la cuenta y, en cadena, todo lo que cargó.
+const MINUTOS_GOOGLE = 5;
+
+export async function borrarMiCuenta(contrasena?: string): Promise<{ error: string } | void> {
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user || !user.email) return { error: "Tu sesión se cerró. Volvé a iniciar sesión." };
+
+  // 1. ¿Es el dueño?
+  const conContrasena = user.identities?.some((i) => i.provider === "email") ?? false;
+  if (conContrasena) {
+    if (!contrasena) return { error: "Escribí tu contraseña para confirmar." };
+    const { error } = await supabase.auth.signInWithPassword({ email: user.email, password: contrasena });
+    if (error) {
+      return {
+        error: error.message.toLowerCase().includes("rate limit")
+          ? "Hiciste muchos intentos seguidos. Esperá unos minutos y probá de nuevo."
+          : "La contraseña no es correcta.",
+      };
+    }
+  } else {
+    const ultimoIngreso = user.last_sign_in_at ? new Date(user.last_sign_in_at).getTime() : 0;
+    if (Date.now() - ultimoIngreso > MINUTOS_GOOGLE * 60_000) {
+      return { error: "Para confirmar, volvé a entrar con Google." };
+    }
+  }
+
+  // 2. Sus archivos: están en carpetas "usuario/materia/archivo".
+  const almacen = supabase.storage.from("archivos");
+  const { data: materias, error: errorLista } = await almacen.list(user.id, { limit: 1000 });
+  if (errorLista) return { error: "No pudimos borrar tus archivos. Probá de nuevo." };
+  for (const carpeta of materias ?? []) {
+    const { data: archivos } = await almacen.list(`${user.id}/${carpeta.name}`, { limit: 1000 });
+    const rutas = (archivos ?? []).map((a) => `${user.id}/${carpeta.name}/${a.name}`);
+    for (let i = 0; i < rutas.length; i += 100) {
+      const { error } = await almacen.remove(rutas.slice(i, i + 100));
+      if (error) return { error: "No pudimos borrar tus archivos. Probá de nuevo." };
+    }
+  }
+
+  // 3. La cuenta y todo lo demás.
+  const { error } = await supabase.rpc("borrar_mi_cuenta");
+  if (error) {
+    return { error: "No pudimos borrar tu cuenta. Probá de nuevo en unos minutos." };
+  }
+
+  await supabase.auth.signOut();
+  redirect("/cuenta-borrada");
 }
