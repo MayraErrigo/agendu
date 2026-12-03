@@ -3,6 +3,10 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { ARCHIVOS_GRATIS, MATERIAS_GRATIS, planDe } from "@/lib/logica/trabas";
+import { pagosHabilitadosPara } from "@/lib/pagos/modo";
+import { fechaLarga } from "@/lib/pagos/fecha";
+import Suscribirse from "./Suscribirse";
+import DarDeBaja from "./DarDeBaja";
 
 // Planes: qué incluye el gratis y qué el completo. Acá va a ir el botón para suscribirse (con los pagos).
 export default function PlanesPage() {
@@ -28,10 +32,20 @@ async function Contenido() {
     redirect("/login");
   }
 
-  const [{ data: perfil }, { data: precio }] = await Promise.all([
+  const [{ data: perfil }, { data: precio }, { data: suscripcion }] = await Promise.all([
     supabase.from("perfiles").select("plan").eq("id", user.id).maybeSingle(),
     supabase.from("precios").select("precio_ars").eq("id", "mensual").maybeSingle(),
+    supabase
+      .from("suscripciones")
+      .select("estado, pago_hasta")
+      .eq("usuario_id", user.id)
+      .in("estado", ["authorized", "paused", "cancelled"])
+      .order("actualizado_en", { ascending: false })
+      .limit(1)
+      .maybeSingle(),
   ]);
+  const habilitado = pagosHabilitadosPara(user.email);
+  const hasta = fechaLarga(suscripcion?.pago_hasta as string | null | undefined);
   const plan = planDe(perfil?.plan);
   const pesos = precio ? `$${Number(precio.precio_ars).toLocaleString("es-AR", { maximumFractionDigits: 0 })}` : null;
 
@@ -79,9 +93,26 @@ async function Contenido() {
           no={[]}
         />
         {plan === "completo" ? (
-          <p className="rounded-xl bg-acento-claro px-4 py-3 text-sm font-semibold text-acento-hover">
-            Ya tenés el plan completo. ¡Gracias por bancar Agendu!
-          </p>
+          suscripcion?.estado === "authorized" ? (
+            // Suscripción activa: cuándo se renueva y el botón de baja.
+            <>
+              <p className="rounded-xl bg-acento-claro px-4 py-3 text-sm font-semibold text-acento-hover">
+                Tenés el plan completo. {hasta ? `Se renueva el ${hasta}.` : ""} ¡Gracias por bancar Agendu!
+              </p>
+              <DarDeBaja hasta={hasta} />
+            </>
+          ) : suscripcion?.estado === "cancelled" ? (
+            <p className="rounded-xl bg-arena px-4 py-3 text-sm font-semibold text-arena-tinta">
+              Diste de baja tu suscripción. {hasta ? `Tenés el plan completo hasta el ${hasta}.` : ""} No se te va a
+              cobrar más.
+            </p>
+          ) : (
+            <p className="rounded-xl bg-acento-claro px-4 py-3 text-sm font-semibold text-acento-hover">
+              Ya tenés el plan completo. ¡Gracias por bancar Agendu!
+            </p>
+          )
+        ) : habilitado ? (
+          <Suscribirse emailInicial={user.email ?? ""} />
         ) : (
           <>
             <button

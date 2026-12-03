@@ -1,0 +1,84 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { createClient } from "@/lib/supabase/server";
+import { cancelarSuscripcion, crearSuscripcion, leerSuscripcion } from "@/lib/pagos/mercadopago";
+import { aplicarSuscripcion } from "@/lib/pagos/aplicar";
+import { pagosHabilitadosPara } from "@/lib/pagos/modo";
+
+const SITIO = process.env.SITIO_URL ?? "https://agendu.vercel.app";
+
+// Suscribirse al plan completo: crea la suscripción en Mercado Pago y devuelve la dirección donde paga.
+export async function suscribirme(emailMP: string): Promise<{ error: string } | { url: string }> {
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) return { error: "Tu sesión se cerró. Volvé a iniciar sesión." };
+  if (!pagosHabilitadosPara(user.email)) return { error: "Todavía no se puede suscribir desde acá." };
+
+  const email = emailMP.trim().toLowerCase();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 120) {
+    return { error: "Escribí el mail de tu cuenta de Mercado Pago." };
+  }
+
+  // ¿Ya tiene una suscripción activa?
+  const { data: activa } = await supabase
+    .from("suscripciones")
+    .select("mp_id")
+    .eq("usuario_id", user.id)
+    .eq("estado", "authorized")
+    .limit(1)
+    .maybeSingle();
+  if (activa) return { error: "Ya tenés una suscripción activa." };
+
+  const { data: precio } = await supabase.from("precios").select("precio_ars").eq("id", "mensual").maybeSingle();
+  const monto = Number(precio?.precio_ars);
+  if (!monto) return { error: "No pudimos leer el precio. Probá de nuevo." };
+
+  try {
+    const nueva = await crearSuscripcion({
+      usuarioId: user.id,
+      emailMP: email,
+      monto,
+      volverA: `${SITIO}/app/planes/gracias`,
+    });
+    // Solo mandamos al alumno a una página de Mercado Pago.
+    if (!nueva.init_point || !/^https:\/\/([a-z0-9-]+\.)*mercadopago\.com(\.ar)?\//.test(nueva.init_point)) {
+      throw new Error("Mercado Pago no devolvió una dirección de pago válida.");
+    }
+    await aplicarSuscripcion(supabase, nueva, user.id); // queda anotada como "pending"
+    return { url: nueva.init_point };
+  } catch (error) {
+    console.error("suscribirme:", error instanceof Error ? error.message : error);
+    return { error: "No pudimos conectar con Mercado Pago. Probá de nuevo en unos minutos." };
+  }
+}
+
+// Dar de baja: cancela la suscripción en Mercado Pago. Sigue con el plan completo hasta la fecha pagada.
+export async function darDeBaja(): Promise<{ error: string } | null> {
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) return { error: "Tu sesión se cerró. Volvé a iniciar sesión." };
+
+  const { data: suscripciones } = await supabase
+    .from("suscripciones")
+    .select("mp_id")
+    .eq("usuario_id", user.id)
+    .in("estado", ["authorized", "paused", "pending"]);
+  if (!suscripciones?.length) return { error: "No tenés ninguna suscripción activa." };
+
+  try {
+    for (const s of suscripciones) {
+      await cancelarSuscripcion(s.mp_id);
+      await aplicarSuscripcion(supabase, await leerSuscripcion(s.mp_id), user.id);
+    }
+  } catch (error) {
+    console.error("darDeBaja:", error instanceof Error ? error.message : error);
+    return { error: "No pudimos dar de baja tu suscripción. Probá de nuevo en unos minutos." };
+  }
+  revalidatePath("/app", "layout");
+  return null;
+}
