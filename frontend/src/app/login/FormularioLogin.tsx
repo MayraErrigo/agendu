@@ -25,7 +25,11 @@ function traducirError(mensaje: string) {
 
 export default function FormularioLogin() {
   const router = useRouter();
-  const errorEnDireccion = useSearchParams().get("error");
+    const parametros = useSearchParams();
+  const errorEnDireccion = parametros.get("error");
+  // A dónde volver después de entrar (solo direcciones de Agendu, que empiecen con "/").
+  const pedido = parametros.get("volver") ?? "";
+  const volver = pedido.startsWith("/") && !pedido.startsWith("//") ? pedido : "/app";
   const [modo, setModo] = useState<"entrar" | "registrarme">("entrar");
   const [nombre, setNombre] = useState("");
   const [email, setEmail] = useState("");
@@ -46,7 +50,7 @@ export default function FormularioLogin() {
     setMensaje(null);
     const { error } = await supabase.auth.signInWithOAuth({
       provider: "google",
-      options: { redirectTo: `${window.location.origin}/auth/callback` },
+           options: { redirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(volver)}` },
     });
     if (error) {
       setMensaje({ tipo: "error", texto: "No pudimos conectar con Google. Probá de nuevo." });
@@ -96,7 +100,7 @@ export default function FormularioLogin() {
       if (error) {
         setMensaje({ tipo: "error", texto: traducirError(error.message) });
       } else {
-        router.push("/app");
+        router.push(volver);
         return;
       }
     }

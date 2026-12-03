@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
+import Link from "next/link";
 import { pedirArrepentimiento } from "./acciones";
 
 const campo =
@@ -11,15 +12,36 @@ export default function FormularioArrepentimiento() {
 
   if (resultado && "codigo" in resultado) {
     return (
-      <div role="status" className="flex flex-col gap-2 rounded-3xl bg-acento-claro p-5 text-acento-hover">
+      <div role="status" className="flex flex-col gap-3 rounded-3xl bg-acento-claro p-5 text-acento-hover">
         <span className="font-bold">Recibimos tu pedido.</span>
         <span>
           Tu código de trámite es <strong className="font-mono text-lg">{resultado.codigo}</strong>. Guardalo: te lo
           vamos a pedir si nos escribís.
         </span>
-        <span className="text-sm">
-          Vamos a cancelar tu suscripción y devolverte lo que pagaste. Te escribimos al mail que dejaste.
-        </span>
+        {resultado.confirmarAhora ? (
+          <>
+            <span className="text-sm">Falta un paso: confirmá que querés cancelar.</span>
+            <Link
+              href={`/arrepentimiento/confirmar?codigo=${resultado.codigo}`}
+              className="flex h-12 items-center justify-center rounded-2xl bg-acento font-semibold text-white"
+            >
+              Confirmar
+            </Link>
+          </>
+        ) : (
+          <>
+            <span className="text-sm">
+              Para cuidar tu cuenta, necesitamos confirmar que el pedido es tuyo. Lo más rápido es iniciar sesión en
+              Agendu y confirmarlo. Si no, te vamos a escribir a ese mail para que nos lo confirmes respondiendo.
+            </span>
+            <Link
+              href={`/login?volver=${encodeURIComponent(`/arrepentimiento/confirmar?codigo=${resultado.codigo}`)}`}
+              className="flex h-12 items-center justify-center rounded-2xl bg-acento font-semibold text-white"
+            >
+              Iniciar sesión y confirmar
+            </Link>
+          </>
+        )}
       </div>
     );
   }
@@ -34,7 +56,7 @@ export default function FormularioArrepentimiento() {
 
       <div className="flex flex-col gap-1.5">
         <label htmlFor="email" className="text-sm font-semibold">
-          Mail con el que te suscribiste
+          Mail de tu cuenta de Agendu
         </label>
         <input id="email" name="email" type="email" required maxLength={200} autoComplete="email" className={campo} />
       </div>

@@ -9,6 +9,7 @@ const SECCIONES = [
   { href: "/admin/usuarios", texto: "Usuarios" },
   { href: "/admin/reportes", texto: "Reportes" },
   { href: "/admin/opiniones", texto: "Opiniones" },
+    { href: "/admin/arrepentimientos", texto: "Arrepentimientos" },
   { href: "/admin/registro", texto: "Registro" },
 ];
 

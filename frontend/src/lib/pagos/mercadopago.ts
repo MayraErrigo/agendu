@@ -23,12 +23,15 @@ export type CobroMP = {
   payment?: { id?: number | string; status?: string } | null;
 };
 
-async function pedir<T>(ruta: string, opciones: { method?: string; body?: unknown } = {}): Promise<T> {
+async function pedir<T>(
+  ruta: string,
+  opciones: { method?: string; body?: unknown; encabezados?: Record<string, string> } = {}
+): Promise<T> {
   const token = process.env.MP_ACCESS_TOKEN;
   if (!token) throw new Error("Falta MP_ACCESS_TOKEN en las variables de entorno.");
   const respuesta = await fetch(`${API}${ruta}`, {
     method: opciones.method ?? "GET",
-    headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+    headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json", ...opciones.encabezados },
     body: opciones.body ? JSON.stringify(opciones.body) : undefined,
     cache: "no-store",
     signal: AbortSignal.timeout(15_000),
@@ -70,6 +73,15 @@ export function cancelarSuscripcion(id: string) {
 
 export function leerCobro(id: string) {
   return pedir<CobroMP>(`/authorized_payments/${encodeURIComponent(id)}`);
+}
+
+// Devuelve un pago completo. La "clave única" hace que, aunque se toque dos veces o se reintente,
+// Mercado Pago devuelva una sola vez.
+export function devolverPago(pagoId: string, claveUnica: string) {
+  return pedir<{ id: number | string; status?: string; amount?: number }>(
+    `/v1/payments/${encodeURIComponent(pagoId)}/refunds`,
+    { method: "POST", body: {}, encabezados: { "X-Idempotency-Key": claveUnica } }
+  );
 }
 
 // ¿El aviso viene de verdad de Mercado Pago? Revisa la firma del encabezado x-signature

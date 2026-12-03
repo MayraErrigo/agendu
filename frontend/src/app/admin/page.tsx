@@ -37,9 +37,20 @@ async function Resumen() {
     { titulo: "Plan completo", valor: r.plan_completo, href: "/admin/usuarios" },
     { titulo: "Reportes pendientes", valor: r.reportes, href: "/admin/reportes" },
     { titulo: "Opiniones sin leer", valor: r.opiniones, href: "/admin/opiniones" },
-    { titulo: "Arrepentimientos", valor: r.arrepentimientos, href: null },
+    { titulo: "Arrepentimientos para revisar", valor: r.arrepentimientos, href: "/admin/arrepentimientos" },
   ];
+  const errores = r.devoluciones_error ?? 0;
   return (
+    <>
+    {errores > 0 && (
+      <Link
+        href="/admin/arrepentimientos"
+        role="alert"
+        className="rounded-2xl bg-error px-5 py-4 font-semibold text-white shadow-sm"
+      >
+        {errores === 1 ? "1 devolución con error" : `${errores} devoluciones con error`}: entrá para revisarlas →
+      </Link>
+    )}
     <section className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-6">
       {datos.map((d) => {
         const contenido = (
@@ -63,5 +74,6 @@ async function Resumen() {
         );
       })}
     </section>
+    </>
   );
 }
