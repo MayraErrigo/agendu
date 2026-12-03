@@ -17,8 +17,7 @@ import PlanCarrera, { type GrupoPlan } from "./PlanCarrera";
 // Pantalla Plan: la carrera completa, año por año, con el estado de cada materia.
 export default function PlanPage({ searchParams }: { searchParams: Promise<{ agregada?: string }> }) {
   return (
-    <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col px-5 pt-12">
-      <h1 className="text-[28px] font-bold leading-tight tracking-tight">Tu carrera</h1>
+    <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col px-5 pt-12 lg:max-w-4xl lg:px-10">      <h1 className="text-[28px] font-bold leading-tight tracking-tight">Tu carrera</h1>
       <Suspense fallback={<p className="mt-6 text-suave">Cargando tu plan…</p>}>
         <Contenido searchParams={searchParams} />
       </Suspense>

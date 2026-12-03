@@ -14,8 +14,7 @@ import BorrarCuenta from "./BorrarCuenta";
 // Pantalla Perfil: los datos del alumno, su carrera y la salida.
 export default function PerfilPage() {
   return (
-    <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col gap-5 px-5 pt-12">
-      <h1 className="text-[28px] font-bold leading-tight tracking-tight">Perfil</h1>
+    <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col gap-5 px-5 pt-12 lg:max-w-2xl lg:px-10">      <h1 className="text-[28px] font-bold leading-tight tracking-tight">Perfil</h1>
       <Suspense fallback={<p className="text-suave">Cargando tu perfil…</p>}>
         <Contenido />
       </Suspense>

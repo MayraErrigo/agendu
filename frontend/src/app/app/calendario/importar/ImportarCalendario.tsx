@@ -260,7 +260,7 @@ export default function ImportarCalendario({
           </p>
         )}
 
-        <div className="fixed inset-x-0 bottom-16 z-10 mx-auto flex max-w-md flex-col gap-1 bg-linear-to-t from-fondo from-70% to-transparent px-5 pb-4 pt-6">
+        <div className="fixed inset-x-0 bottom-16 z-10 mx-auto flex max-w-md lg:bottom-0 lg:left-60">
           {!completo ? (
             // Plan gratis: ve lo que encontramos, pero para traerlas necesita el plan completo.
             <>

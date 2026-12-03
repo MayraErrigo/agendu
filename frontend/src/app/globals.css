@@ -30,3 +30,18 @@
 html {
   -webkit-tap-highlight-color: transparent;
 }
+
+/* En la compu, la app y el panel se ven un poco más chicos (como el navegador al 87%),
+   así entra más en pantalla sin hacer scroll. En el celular no cambia nada.
+   Para ajustarlo: más chico → 81.25% ; más grande → 93.75%. */
+@media (min-width: 1024px) {
+  html:has(.compacta) {
+    font-size: 87.5%;
+  }
+
+  /* App de alumnos: si está el menú de la izquierda, el contenido se corre para dejarle lugar
+     (en elegir carrera y cargar avance no hay menú, así que quedan centradas). */
+  body:has(.menu-escritorio) .contenido-app {
+    padding-left: 15rem;
+  }
+}

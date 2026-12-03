@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { exigirAdmin } from "@/lib/datos/admin";
-import NavAdmin from "@/components/admin/NavAdmin";
+import MarcoAdmin from "@/components/admin/MarcoAdmin";
 import { fechaHora } from "@/components/admin/Fecha";
 import CambiarPlan from "./CambiarPlan";
 
@@ -22,13 +22,11 @@ type Usuario = {
 // Usuarios: buscar por mail o nombre y cambiar el plan a mano.
 export default function UsuariosPage({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
   return (
-    <main className="mx-auto flex min-h-dvh w-full max-w-3xl flex-col gap-6 px-5 py-8">
-      <NavAdmin />
-      <h1 className="text-[28px] font-bold leading-tight tracking-tight">Usuarios</h1>
+    <MarcoAdmin titulo="Usuarios">
       <Suspense fallback={<p className="text-suave">Cargando…</p>}>
         <Lista searchParams={searchParams} />
       </Suspense>
-    </main>
+    </MarcoAdmin>
   );
 }
 
@@ -41,7 +39,7 @@ async function Lista({ searchParams }: { searchParams: Promise<{ q?: string }> }
 
   return (
     <>
-      <form className="flex gap-2" role="search">
+      <form className="flex max-w-xl gap-2" role="search">
         <label htmlFor="q" className="sr-only">
           Buscar por mail o nombre
         </label>
@@ -69,10 +67,11 @@ async function Lista({ searchParams }: { searchParams: Promise<{ q?: string }> }
             {busqueda ? `Resultados para «${busqueda}»` : "Los más nuevos"} ({usuarios.length}
             {usuarios.length === 50 ? ", mostramos hasta 50" : ""})
           </p>
-          <ul className="flex flex-col gap-2">
+          {/* Celular: tarjetas */}
+          <ul className="flex flex-col gap-2 md:hidden">
             {usuarios.map((u) => (
-              <li key={u.id} className="flex flex-col gap-3 rounded-2xl bg-superficie p-4 shadow-sm sm:flex-row sm:items-center">
-                <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+              <li key={u.id} className="flex flex-col gap-3 rounded-2xl bg-superficie p-4 shadow-sm">
+                <div className="flex min-w-0 flex-col gap-0.5">
                   <span className="font-semibold">{u.nombre || "Sin nombre"}</span>
                   <span className="break-all text-sm text-suave">{u.email}</span>
                   <span className="text-xs text-suave">
@@ -83,6 +82,36 @@ async function Lista({ searchParams }: { searchParams: Promise<{ q?: string }> }
               </li>
             ))}
           </ul>
+
+          {/* Compu: tabla */}
+          <div className="hidden overflow-hidden rounded-2xl bg-superficie shadow-sm md:block">
+            <table className="w-full text-left text-sm">
+              <thead className="border-b border-linea text-xs uppercase tracking-wider text-suave">
+                <tr>
+                  <th scope="col" className="px-4 py-3 font-semibold">Nombre</th>
+                  <th scope="col" className="px-4 py-3 font-semibold">Mail</th>
+                  <th scope="col" className="px-4 py-3 font-semibold">Carrera</th>
+                  <th scope="col" className="px-4 py-3 font-semibold">Alta</th>
+                  <th scope="col" className="px-4 py-3 text-right font-semibold">Plan</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-linea">
+                {usuarios.map((u) => (
+                  <tr key={u.id} className="align-top">
+                    <td className="px-4 py-3 font-semibold">{u.nombre || "Sin nombre"}</td>
+                    <td className="break-all px-4 py-3 text-suave">{u.email}</td>
+                    <td className="px-4 py-3 text-suave">{u.plan_estudio ?? "Sin carrera"}</td>
+                    <td className="whitespace-nowrap px-4 py-3 text-suave">{fechaHora(u.creado_en)}</td>
+                    <td className="px-4 py-3">
+                      <div className="flex justify-end">
+                        <CambiarPlan usuarioId={u.id} plan={u.plan === "completo" ? "completo" : "gratis"} />
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </>
       )}
     </>

@@ -2,9 +2,10 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import Logo from "@/components/Logo";
 
 // Pantallas del recorrido inicial: ahí la barra no se muestra.
-const SIN_BARRA = ["/app/carrera", "/app/avance"];
+export const SIN_BARRA = ["/app/carrera", "/app/avance"];
 
 const SECCIONES = [
   { href: "/app", texto: "Inicio", icono: "inicio" },
@@ -21,18 +22,48 @@ function estaActiva(ruta: string, href: string) {
   return ruta.startsWith(href);
 }
 
-// La barra de navegación fija de abajo, como en las apps del celular.
+// La navegación de la app: en el celular, una barra fija abajo (como en las apps);
+// en la compu, un menú fijo a la izquierda.
 export default function BarraNavegacion() {
   const ruta = usePathname();
   if (SIN_BARRA.some((r) => ruta.startsWith(r))) return null;
 
   return (
     <>
-      {/* Espacio para que la barra no tape el final de la pantalla */}
-      <div className="h-24" aria-hidden="true" />
+      {/* Compu: menú a la izquierda */}
       <nav
         aria-label="Secciones"
-        className="fixed inset-x-0 bottom-0 z-20 border-t border-linea bg-superficie/95 pb-[env(safe-area-inset-bottom)] backdrop-blur"
+        className="menu-escritorio fixed inset-y-0 left-0 z-20 hidden w-60 flex-col gap-8 border-r border-linea bg-superficie px-4 py-8 lg:flex"
+      >
+        <Link href="/app" className="px-3" aria-label="Agendu, inicio">
+          <Logo tamano={36} conNombre />
+        </Link>
+        <ul className="flex flex-col gap-1">
+          {SECCIONES.map((s) => {
+            const activa = estaActiva(ruta, s.href);
+            return (
+              <li key={s.href}>
+                <Link
+                  href={s.href}
+                  aria-current={activa ? "page" : undefined}
+                  className={`flex h-11 items-center gap-3 rounded-xl px-3 font-semibold transition ${
+                    activa ? "bg-acento-claro text-acento-hover" : "text-suave hover:bg-fondo hover:text-tinta"
+                  }`}
+                >
+                  <Icono nombre={s.icono} activo={activa} />
+                  {s.texto}
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+      </nav>
+
+      {/* Celular: espacio para que la barra no tape el final de la pantalla, y la barra de abajo */}
+      <div className="h-24 lg:hidden" aria-hidden="true" />
+      <nav
+        aria-label="Secciones"
+        className="fixed inset-x-0 bottom-0 z-20 border-t lg:hidden border-linea bg-superficie/95 pb-[env(safe-area-inset-bottom)] backdrop-blur"
       >
         <ul className="mx-auto flex max-w-md">
           {SECCIONES.map((s) => {

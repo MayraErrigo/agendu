@@ -160,7 +160,7 @@ export default function PlanCarrera({
         </p>
       )}
 
-      <ul className="flex flex-col gap-2">
+      <ul className="grid gap-2 lg:grid-cols-2 lg:items-start">
         {grupo.materias.map((m) => {
           const estilo = ESTILO[m.situacion];
           const estaAbierta = abierta === m.id;

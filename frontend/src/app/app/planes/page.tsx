@@ -7,7 +7,7 @@ import { ARCHIVOS_GRATIS, MATERIAS_GRATIS, planDe } from "@/lib/logica/trabas";
 // Planes: qué incluye el gratis y qué el completo. Acá va a ir el botón para suscribirse (con los pagos).
 export default function PlanesPage() {
   return (
-    <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col gap-5 px-5 pb-10 pt-12">
+    <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col gap-5 px-5 pb-10 pt-12 lg:max-w-4xl lg:px-10">
       <Link href="/app" className="text-sm font-semibold text-acento hover:underline">
         ← Volver
       </Link>
@@ -41,6 +41,8 @@ async function Contenido() {
         Tu plan actual: <strong className="text-tinta">{plan === "completo" ? "Completo" : "Gratis"}</strong>
       </p>
 
+      {/* En la compu, los dos planes lado a lado */}
+      <div className="flex flex-col gap-5 lg:grid lg:grid-cols-2 lg:items-start">
       <section className="flex flex-col gap-3 rounded-3xl bg-superficie p-5 shadow-sm">
         <div className="flex items-baseline justify-between">
           <h2 className="text-lg font-bold">Gratis</h2>
@@ -92,7 +94,7 @@ async function Contenido() {
             <p className="text-center text-xs text-suave">Muy pronto vas a poder suscribirte desde acá.</p>
           </>
         )}
-            <p className="text-xs text-suave">
+        <p className="text-xs text-suave">
           Cancelás cuando quieras. Al suscribirte aceptás los{" "}
           <Link href="/terminos" className="font-semibold text-acento hover:underline">
             Términos y condiciones
@@ -100,6 +102,7 @@ async function Contenido() {
           .
         </p>
       </section>
+      </div>
     </>
   );
 }

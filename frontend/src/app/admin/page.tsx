@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import Link from "next/link";
 import { exigirAdmin } from "@/lib/datos/admin";
-import NavAdmin from "@/components/admin/NavAdmin";
+import MarcoAdmin from "@/components/admin/MarcoAdmin";
 
 export const metadata: Metadata = {
   title: "Panel · Agendu",
@@ -12,13 +12,11 @@ export const metadata: Metadata = {
 // Portada del panel de administración: el resumen.
 export default function PanelPage() {
   return (
-    <main className="mx-auto flex min-h-dvh w-full max-w-3xl flex-col gap-6 px-5 py-8">
-      <NavAdmin />
-      <h1 className="text-[28px] font-bold leading-tight tracking-tight">Resumen</h1>
+    <MarcoAdmin titulo="Resumen">
       <Suspense fallback={<p className="text-suave">Cargando…</p>}>
         <Resumen />
       </Suspense>
-    </main>
+    </MarcoAdmin>
   );
 }
 
@@ -42,7 +40,7 @@ async function Resumen() {
     { titulo: "Arrepentimientos", valor: r.arrepentimientos, href: null },
   ];
   return (
-    <section className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+    <section className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-6">
       {datos.map((d) => {
         const contenido = (
           <>

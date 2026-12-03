@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import Link from "next/link";
 import { exigirAdmin } from "@/lib/datos/admin";
-import NavAdmin from "@/components/admin/NavAdmin";
+import MarcoAdmin from "@/components/admin/MarcoAdmin";
 import { fechaHora } from "@/components/admin/Fecha";
 import EstadoReporte from "../EstadoReporte";
 
@@ -30,13 +30,11 @@ const CATEGORIAS: Record<string, string> = {
 // Opiniones de los alumnos sobre la app: sin leer o ya leídas.
 export default function OpinionesPage({ searchParams }: { searchParams: Promise<{ ver?: string }> }) {
   return (
-    <main className="mx-auto flex min-h-dvh w-full max-w-3xl flex-col gap-6 px-5 py-8">
-      <NavAdmin />
-      <h1 className="text-[28px] font-bold leading-tight tracking-tight">Opiniones</h1>
+    <MarcoAdmin titulo="Opiniones">
       <Suspense fallback={<p className="text-suave">Cargando…</p>}>
         <Lista searchParams={searchParams} />
       </Suspense>
-    </main>
+    </MarcoAdmin>
   );
 }
 
@@ -75,7 +73,7 @@ async function Lista({ searchParams }: { searchParams: Promise<{ ver?: string }>
       ) : opiniones.length === 0 ? (
         <p className="text-suave">{leidas ? "Todavía no leíste ninguna." : "No hay opiniones nuevas."}</p>
       ) : (
-        <ul className="flex flex-col gap-2">
+        <ul className="grid gap-3 lg:grid-cols-2">
           {opiniones.map((o) => (
             <li key={o.id} className="flex flex-col gap-2 rounded-2xl bg-superficie p-4 shadow-sm">
               <div className="flex flex-wrap items-baseline justify-between gap-2">

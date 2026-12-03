@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { exigirAdmin } from "@/lib/datos/admin";
-import NavAdmin from "@/components/admin/NavAdmin";
+import MarcoAdmin from "@/components/admin/MarcoAdmin";
 import { fechaHora } from "@/components/admin/Fecha";
 
 export const metadata: Metadata = {
@@ -20,13 +20,11 @@ type Entrada = {
 // Registro: las últimas 100 cosas que se hicieron desde el panel. Solo para mirar.
 export default function RegistroPage() {
   return (
-    <main className="mx-auto flex min-h-dvh w-full max-w-3xl flex-col gap-6 px-5 py-8">
-      <NavAdmin />
-      <h1 className="text-[28px] font-bold leading-tight tracking-tight">Registro</h1>
+    <MarcoAdmin titulo="Registro">
       <Suspense fallback={<p className="text-suave">Cargando…</p>}>
         <Lista />
       </Suspense>
-    </main>
+    </MarcoAdmin>
   );
 }
 

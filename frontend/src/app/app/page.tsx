@@ -17,7 +17,7 @@ import { buscarProyectoFinal, estadoPpsDe } from "@/lib/logica/pps";
 // Pantalla Inicio: el resumen de la carrera del alumno.
 export default function InicioPage() {
   return (
-    <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col px-5 pt-12">
+    <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col px-5 pt-12 lg:max-w-6xl lg:px-10">
       <Suspense fallback={<p className="text-suave">Cargando tu carrera…</p>}>
         <Inicio />
       </Suspense>
@@ -126,8 +126,14 @@ async function Inicio() {
         <h1 className="text-[26px] font-bold tracking-tight">{nombre ? `Hola, ${nombre}` : "Hola"}</h1>
       </header>
 
+      {/* En la compu: calendario a la izquierda y el resto a la derecha. En el celular, uno abajo del otro. */}
+      <div className="grid gap-5 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:items-start lg:gap-8">
       {/* Calendario: fechas importantes y parciales de todas las materias */}
-      <Calendario items={calendario} hoy={hoyEnArgentina()} conexion={conexion} />
+      <div className="lg:sticky lg:top-8">
+        <Calendario items={calendario} hoy={hoyEnArgentina()} conexion={conexion} />
+      </div>
+
+      <div className="flex flex-col gap-5">
 
       {/* Avance */}
       <section className="flex items-center gap-5 rounded-3xl bg-superficie p-5 shadow-sm">
@@ -240,6 +246,8 @@ async function Inicio() {
           materia.
         </p>
       )}
+      </div>
+      </div>
 
     </div>
   );

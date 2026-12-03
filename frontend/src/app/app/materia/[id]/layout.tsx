@@ -25,8 +25,7 @@ export default function MateriaLayout({
   params: Promise<{ id: string }>;
 }) {
   return (
-    <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col gap-5 px-5 pb-10 pt-12">
-      <Link href="/app/plan" className="text-sm font-semibold text-acento hover:underline">
+    <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col gap-5 px-5 pb-10 pt-12 lg:max-w-3xl lg:px-10">      <Link href="/app/plan" className="text-sm font-semibold text-acento hover:underline">
         ← Volver al plan
       </Link>
       <Suspense fallback={<p className="text-suave">Cargando la materia…</p>}>

@@ -20,7 +20,7 @@ export default function CambiarPlan({ usuarioId, plan }: { usuarioId: string; pl
   }
 
   return (
-    <div className="flex flex-col items-start gap-2 sm:items-end">
+    <div className="flex flex-col items-start gap-2 md:items-end">
       <span
         className={`rounded-full px-2.5 py-1 text-xs font-bold ${
           plan === "completo" ? "bg-acento-claro text-acento-hover" : "bg-bloqueo text-bloqueo-tinta"

@@ -10,7 +10,7 @@ import { indexarCorrelativas, puedeRendir } from "@/lib/logica/correlativas";
 // y las regulares que le quedan por rendir.
 export default function CursandoPage() {
   return (
-    <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col gap-6 px-5 pt-12">
+    <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col gap-6 px-5 pt-12 lg:max-w-4xl lg:px-10">
       <h1 className="text-[28px] font-bold leading-tight tracking-tight">Cursando</h1>
       <Suspense fallback={<p className="text-suave">Cargando tus materias…</p>}>
         <Contenido />
@@ -57,7 +57,7 @@ async function Contenido() {
       <section className="flex flex-col gap-3">
         <h2 className="text-xs font-semibold uppercase tracking-wider text-suave">Este cuatrimestre</h2>
         {cursando.length ? (
-          <ul className="flex flex-col gap-2">
+      <ul className="grid gap-2 lg:grid-cols-2">
             {cursando.map((m) => (
               <li key={m.id}>
                 <TarjetaMateria materia={m} etiqueta="Cursando" clases="bg-pizarra text-pizarra-tinta" />
@@ -79,7 +79,7 @@ async function Contenido() {
       {regulares.length > 0 && (
         <section className="flex flex-col gap-3">
           <h2 className="text-xs font-semibold uppercase tracking-wider text-suave">Regulares: te falta el final</h2>
-          <ul className="flex flex-col gap-2">
+            <ul className="grid gap-2 lg:grid-cols-2">
             {regulares.map((m) => {
               const rendible = m.propia || puedeRendir(m.id, indice, estados);
               return (

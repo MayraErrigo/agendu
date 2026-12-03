@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import Logo from "@/components/Logo";
 
 const SECCIONES = [
   { href: "/admin", texto: "Resumen" },
@@ -11,12 +12,24 @@ const SECCIONES = [
   { href: "/admin/registro", texto: "Registro" },
 ];
 
-// La barra de arriba del panel: secciones y cerrar sesión.
+// El menú del panel. En el celular va arriba, como una fila de botones;
+// en la compu, a la izquierda, fijo, con las secciones una abajo de la otra.
 export default function NavAdmin() {
   const actual = usePathname();
   return (
-    <header className="flex flex-wrap items-center justify-between gap-3 border-b border-linea pb-4">
-      <nav aria-label="Panel" className="flex flex-wrap gap-1">
+    <aside className="border-b border-linea bg-superficie lg:sticky lg:top-0 lg:flex lg:h-dvh lg:w-60 lg:shrink-0 lg:flex-col lg:border-b-0 lg:border-r">
+      <div className="flex items-center justify-between gap-3 px-5 pt-5 lg:block lg:px-6 lg:pt-8">
+        <div className="flex items-center gap-2">
+          <Logo tamano={28} />
+          <span className="font-bold">Panel</span>
+        </div>
+        <form action="/auth/salir" method="post" className="lg:hidden">
+          <button type="submit" className="text-sm font-semibold text-error hover:underline">
+            Cerrar sesión
+          </button>
+        </form>
+      </div>
+      <nav aria-label="Panel" className="flex gap-1 overflow-x-auto px-4 py-3 lg:flex-1 lg:flex-col lg:px-4 lg:py-6">
         {SECCIONES.map((s) => {
           const activa = actual === s.href;
           return (
@@ -24,8 +37,8 @@ export default function NavAdmin() {
               key={s.href}
               href={s.href}
               aria-current={activa ? "page" : undefined}
-              className={`rounded-full px-3 py-1.5 text-sm font-semibold transition ${
-                activa ? "bg-acento text-white" : "text-suave hover:bg-superficie"
+              className={`shrink-0 rounded-full px-3 py-1.5 text-sm font-semibold transition lg:rounded-xl lg:px-4 lg:py-2.5 ${
+                activa ? "bg-acento text-white" : "text-suave hover:bg-fondo hover:text-tinta"
               }`}
             >
               {s.texto}
@@ -33,11 +46,11 @@ export default function NavAdmin() {
           );
         })}
       </nav>
-      <form action="/auth/salir" method="post">
+      <form action="/auth/salir" method="post" className="hidden px-6 pb-8 lg:block">
         <button type="submit" className="text-sm font-semibold text-error hover:underline">
           Cerrar sesión
         </button>
       </form>
-    </header>
+    </aside>
   );
 }
