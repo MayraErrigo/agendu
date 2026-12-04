@@ -111,8 +111,16 @@ async function Contenido() {
               Ya tenés el plan completo. ¡Gracias por bancar Agendu!
             </p>
           )
-        ) : habilitado ? (
-          <Suscribirse emailInicial={user.email ?? ""} />
+                ) : habilitado ? (
+          <>
+            {process.env.PAGOS_MODO === "prueba" && Number(process.env.PAGOS_MONTO_PRUEBA) > 0 && (
+              <p className="rounded-xl bg-arena px-4 py-3 text-sm font-semibold text-arena-tinta">
+                Modo prueba: se cobra ${Number(process.env.PAGOS_MONTO_PRUEBA).toLocaleString("es-AR")} (solo lo ven las
+                cuentas de prueba).
+              </p>
+            )}
+            <Suscribirse emailInicial={user.email ?? ""} />
+          </>
         ) : (
           <>
             <button

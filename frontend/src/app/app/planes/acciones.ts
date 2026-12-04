@@ -33,7 +33,9 @@ export async function suscribirme(emailMP: string): Promise<{ error: string } | 
   if (activa) return { error: "Ya tenés una suscripción activa." };
 
   const { data: precio } = await supabase.from("precios").select("precio_ars").eq("id", "mensual").maybeSingle();
-  const monto = Number(precio?.precio_ars);
+  // En modo prueba se cobra un monto chico (PAGOS_MONTO_PRUEBA en Vercel), solo a las cuentas de prueba.
+  const montoPrueba = Number(process.env.PAGOS_MONTO_PRUEBA);
+  const monto = process.env.PAGOS_MODO === "prueba" && montoPrueba > 0 ? montoPrueba : Number(precio?.precio_ars);
   if (!monto) return { error: "No pudimos leer el precio. Probá de nuevo." };
 
   try {
