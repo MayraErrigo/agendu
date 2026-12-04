@@ -111,3 +111,14 @@ export function firmaValida(firma: string | null, idPedido: string | null, dataI
   const b = Buffer.from(v1);
   return a.length === b.length && timingSafeEqual(a, b);
 }
+
+// Diagnóstico: ¿de qué cuenta es el Access Token que está usando Agendu? (apodo y si es de prueba, sin claves)
+export async function cuentaDelToken(): Promise<string> {
+  try {
+    const yo = await pedir<{ id?: number; nickname?: string; tags?: string[]; site_id?: string }>("/users/me");
+    const prueba = (yo.tags ?? []).includes("test_user") ? "DE PRUEBA" : "REAL";
+    return `cuenta ${prueba} · apodo ${yo.nickname ?? "?"} · país ${yo.site_id ?? "?"}`;
+  } catch (e) {
+    return `no se pudo leer la cuenta del token (${e instanceof Error ? e.message.slice(0, 120) : "?"})`;
+  }
+}

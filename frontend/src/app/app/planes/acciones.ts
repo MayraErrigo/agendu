@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
-import { cancelarSuscripcion, crearSuscripcion, leerSuscripcion } from "@/lib/pagos/mercadopago";
+import { cancelarSuscripcion, crearSuscripcion, cuentaDelToken, leerSuscripcion } from "@/lib/pagos/mercadopago";
 import { aplicarSuscripcion } from "@/lib/pagos/aplicar";
 import { pagosHabilitadosPara } from "@/lib/pagos/modo";
 
@@ -51,6 +51,7 @@ export async function suscribirme(emailMP: string): Promise<{ error: string } | 
     return { url: nueva.init_point };
   } catch (error) {
     console.error("suscribirme:", error instanceof Error ? error.message : error);
+    console.error("suscribirme, diagnóstico:", await cuentaDelToken(), "· mail del comprador termina en", email.slice(email.indexOf("@")));
     return { error: "No pudimos conectar con Mercado Pago. Probá de nuevo en unos minutos." };
   }
 }
