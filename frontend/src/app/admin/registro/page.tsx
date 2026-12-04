@@ -31,9 +31,11 @@ export default function RegistroPage() {
 function describir(e: Entrada): string {
   const d = e.detalle ?? {};
   if (e.accion === "cambiar_plan") return `cambió un plan de ${String(d.antes ?? "?")} a ${String(d.despues ?? "?")}`;
+  if (e.accion === "estado_reporte") return `marcó un reporte u opinión como ${String(d.estado ?? "?")}`;
+  if (e.accion === "confirmar_arrepentimiento") return `confirmó a mano el arrepentimiento ${String(d.codigo ?? "")}`;
   if (e.accion === "devolucion") return `devolvió un cobro en Mercado Pago`;
+  if (e.accion === "arrepentimiento" && d.estado === "atendido") return `cerró sin devolución el arrepentimiento ${String(d.codigo ?? "")}`;
   if (e.accion === "arrepentimiento") return `marcó el arrepentimiento ${String(d.codigo ?? "")} como ${String(d.estado ?? "?")}`;
-    if (e.accion === "confirmar_arrepentimiento") return `confirmó a mano el arrepentimiento ${String(d.codigo ?? "")}`;
   return e.accion;
 }
 

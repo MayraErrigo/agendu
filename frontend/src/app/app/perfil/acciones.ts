@@ -3,6 +3,8 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { cancelarSuscripcion, leerSuscripcion } from "@/lib/pagos/mercadopago";
+import { aplicarSuscripcion } from "@/lib/pagos/aplicar";
 
 export type EstadoGuardado = { error?: string; ok?: boolean } | null;
 
@@ -28,7 +30,8 @@ export async function guardarNombre(_anterior: EstadoGuardado, formulario: FormD
 
 // Borra la cuenta del alumno y todo lo suyo. Es su decisión: no pasa por nosotras.
 // Antes confirma que es el dueño: con su contraseña, o (si entra con Google) habiendo vuelto a entrar con Google
-// hace menos de 5 minutos. Después: 1) borra sus archivos; 2) la base borra la cuenta y, en cadena, todo lo que cargó.
+// hace menos de 5 minutos. Si paga, primero cancela la suscripción. Después borra sus archivos,
+// y la base borra la cuenta y, en cadena, todo lo que cargó.
 const MINUTOS_GOOGLE = 5;
 
 export async function borrarMiCuenta(contrasena?: string): Promise<{ error: string } | void> {
@@ -57,7 +60,23 @@ export async function borrarMiCuenta(contrasena?: string): Promise<{ error: stri
     }
   }
 
-  // 2. Sus archivos: están en carpetas "usuario/materia/archivo".
+  // 2. Si paga el plan completo, primero se cancela la suscripción (si no, Mercado Pago le seguiría cobrando).
+  const { data: suscripciones } = await supabase
+    .from("suscripciones")
+    .select("mp_id")
+    .eq("usuario_id", user.id)
+    .in("estado", ["authorized", "paused", "pending"]);
+  try {
+    for (const s of suscripciones ?? []) {
+      await cancelarSuscripcion(s.mp_id);
+      await aplicarSuscripcion(supabase, await leerSuscripcion(s.mp_id), user.id);
+    }
+  } catch (error) {
+    console.error("borrar cuenta, cancelar suscripción:", error instanceof Error ? error.message : error);
+    return { error: "No pudimos cancelar tu suscripción en Mercado Pago, así que no borramos nada. Probá de nuevo en unos minutos." };
+  }
+
+  // 3. Sus archivos: están en carpetas "usuario/materia/archivo".
   const almacen = supabase.storage.from("archivos");
   const { data: materias, error: errorLista } = await almacen.list(user.id, { limit: 1000 });
   if (errorLista) return { error: "No pudimos borrar tus archivos. Probá de nuevo." };
@@ -70,9 +89,10 @@ export async function borrarMiCuenta(contrasena?: string): Promise<{ error: stri
     }
   }
 
-  // 3. La cuenta y todo lo demás.
+  // 4. La cuenta y todo lo demás.
   const { error } = await supabase.rpc("borrar_mi_cuenta");
   if (error) {
+    console.error("borrar_mi_cuenta:", error.message);
     return { error: "No pudimos borrar tu cuenta. Probá de nuevo en unos minutos." };
   }
 

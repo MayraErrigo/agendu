@@ -32,6 +32,23 @@ export async function suscribirme(emailMP: string): Promise<{ error: string } | 
     .maybeSingle();
   if (activa) return { error: "Ya tenés una suscripción activa." };
 
+  // Si quedó alguna suscripción a medio pagar (por ejemplo, abrió el pago dos veces), se cancela,
+  // así nunca puede terminar pagando dos.
+  const { data: pendientes } = await supabase
+    .from("suscripciones")
+    .select("mp_id")
+    .eq("usuario_id", user.id)
+    .eq("estado", "pending");
+  try {
+    for (const p of pendientes ?? []) {
+      await cancelarSuscripcion(p.mp_id);
+      await aplicarSuscripcion(supabase, await leerSuscripcion(p.mp_id), user.id);
+    }
+  } catch (error) {
+    console.error("suscribirme, cancelar pendientes:", error instanceof Error ? error.message : error);
+    return { error: "No pudimos conectar con Mercado Pago. Probá de nuevo en unos minutos." };
+  }
+
   const { data: precio } = await supabase.from("precios").select("precio_ars").eq("id", "mensual").maybeSingle();
   // En modo prueba se cobra un monto chico (PAGOS_MONTO_PRUEBA en Vercel), solo a las cuentas de prueba.
   const montoPrueba = Number(process.env.PAGOS_MONTO_PRUEBA);

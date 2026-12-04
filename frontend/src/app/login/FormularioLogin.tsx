@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
@@ -11,6 +11,7 @@ import { estaFiltrada } from "@/lib/contrasenaFiltrada";
 type Mensaje = { tipo: "error" | "ok"; texto: string } | null;
 
 const FILTRADA = "Esa contraseña apareció en filtraciones de datos de otras páginas, así que es fácil de adivinar. Elegí otra.";
+
 // Pasa los errores de Supabase (en inglés) a mensajes claros en castellano.
 function traducirError(mensaje: string) {
   const m = mensaje.toLowerCase();
@@ -23,19 +24,47 @@ function traducirError(mensaje: string) {
   return "Algo salió mal. Probá de nuevo.";
 }
 
+// A dónde volver después de entrar: solo páginas de Agendu. Cualquier otra cosa (otro sitio,
+// "//sitio.com", "/\\sitio.com"…) se descarta y va a /app.
+function direccionSegura(pedido: string | null): string {
+  if (!pedido || typeof window === "undefined") return "/app";
+  try {
+    const url = new URL(pedido, window.location.origin);
+    if (url.origin !== window.location.origin || !pedido.startsWith("/")) return "/app";
+    return url.pathname + url.search + url.hash;
+  } catch {
+    return "/app";
+  }
+}
+
 export default function FormularioLogin() {
   const router = useRouter();
-    const parametros = useSearchParams();
+  const parametros = useSearchParams();
   const errorEnDireccion = parametros.get("error");
-  // A dónde volver después de entrar (solo direcciones de Agendu, que empiecen con "/").
-  const pedido = parametros.get("volver") ?? "";
-  const volver = pedido.startsWith("/") && !pedido.startsWith("//") ? pedido : "/app";
+  const volver = direccionSegura(parametros.get("volver"));
   const [modo, setModo] = useState<"entrar" | "registrarme">("entrar");
   const [nombre, setNombre] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [cargando, setCargando] = useState(false);
   const [mensaje, setMensaje] = useState<Mensaje>(null);
+
+  // Si ya tiene la sesión iniciada (por ejemplo, volvió para atrás desde la app), lo llevamos a la app.
+  // Corre al abrir la pantalla y también cada vez que se vuelve a mostrar con el botón "atrás".
+  // Si no tiene sesión, el botón vuelve a "Iniciar sesión" (por si quedó en "Un momento…").
+  useEffect(() => {
+    let sigue = true;
+    createClient()
+      .auth.getSession()
+      .then(({ data }) => {
+        if (!sigue) return;
+        if (data.session) router.replace(volver);
+        else setCargando(false);
+      });
+    return () => {
+      sigue = false;
+    };
+  }, [router, volver]);
 
   // Si volvemos de Google o del mail con un error, lo mostramos con el motivo.
   const mensajeVisible: Mensaje =
@@ -50,7 +79,7 @@ export default function FormularioLogin() {
     setMensaje(null);
     const { error } = await supabase.auth.signInWithOAuth({
       provider: "google",
-           options: { redirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(volver)}` },
+      options: { redirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(volver)}` },
     });
     if (error) {
       setMensaje({ tipo: "error", texto: "No pudimos conectar con Google. Probá de nuevo." });
@@ -100,7 +129,8 @@ export default function FormularioLogin() {
       if (error) {
         setMensaje({ tipo: "error", texto: traducirError(error.message) });
       } else {
-        router.push(volver);
+        // "replace": la pantalla de login no queda en el historial, así "atrás" no vuelve acá.
+        router.replace(volver);
         return;
       }
     }

@@ -1,9 +1,15 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { confirmarArrepentimientoAMano, devolverArrepentimiento, rechazarArrepentimiento } from "../acciones";
+import {
+  cerrarSinDevolucion,
+  confirmarArrepentimientoAMano,
+  devolverArrepentimiento,
+  rechazarArrepentimiento,
+} from "../acciones";
 
-// Botones de un pedido: aprobar y devolver (con confirmación), o rechazar con motivo.
+// Botones de un pedido: aprobar y devolver (con confirmación), cerrar sin devolución si no hay cobros,
+// o rechazar con motivo.
 export default function AccionesArrepentimiento({
   id,
   codigo,
@@ -17,7 +23,7 @@ export default function AccionesArrepentimiento({
   puedeDevolver: boolean;
   reintento: boolean;
 }) {
-  const [modo, setModo] = useState<"nada" | "confirmar" | "devolver" | "rechazar">("nada");
+  const [modo, setModo] = useState<"nada" | "confirmar" | "devolver" | "cerrar" | "rechazar">("nada");
   const [motivo, setMotivo] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [trabajando, iniciar] = useTransition();
@@ -26,6 +32,15 @@ export default function AccionesArrepentimiento({
     setError(null);
     iniciar(async () => {
       const r = await devolverArrepentimiento(id);
+      if (r?.error) setError(r.error);
+      setModo("nada");
+    });
+  }
+
+  function cerrar() {
+    setError(null);
+    iniciar(async () => {
+      const r = await cerrarSinDevolucion(id);
       if (r?.error) setError(r.error);
       setModo("nada");
     });
@@ -64,7 +79,16 @@ export default function AccionesArrepentimiento({
               Confirmar a mano
             </button>
           )}
-          {puedeDevolver && (
+          {puedeDevolver && monto <= 0 && (
+            <button
+              type="button"
+              onClick={() => setModo("cerrar")}
+              className="h-10 rounded-xl bg-acento px-4 text-sm font-semibold text-white"
+            >
+              Cerrar sin devolución
+            </button>
+          )}
+          {puedeDevolver && monto > 0 && (
             <button
               type="button"
               onClick={() => setModo("devolver")}
@@ -122,6 +146,32 @@ export default function AccionesArrepentimiento({
               className="h-10 rounded-xl bg-acento px-4 font-semibold text-white disabled:opacity-50"
             >
               {trabajando ? "Devolviendo…" : `Sí, devolver ${pesos}`}
+            </button>
+          </div>
+        </div>
+      )}
+
+      {modo === "cerrar" && (
+        <div className="flex flex-col gap-2 rounded-xl bg-arena p-3 text-sm text-arena-tinta">
+          <p>
+            No hay ningún cobro para devolver (ya se le devolvió antes o no llegó a pagar). Su suscripción ya quedó
+            cancelada. ¿Cerrar el pedido <strong className="font-mono">{codigo}</strong> sin devolver nada?
+          </p>
+          <p>
+            Si el alumno dice que sí pagó, no lo cierres: esperá unos minutos y recargá, porque el cobro puede tardar en
+            llegar.
+          </p>
+          <div className="flex gap-2">
+            <button type="button" onClick={() => setModo("nada")} className="h-10 rounded-xl border border-linea bg-superficie px-4 font-semibold text-tinta">
+              Cancelar
+            </button>
+            <button
+              type="button"
+              onClick={cerrar}
+              disabled={trabajando}
+              className="h-10 rounded-xl bg-acento px-4 font-semibold text-white disabled:opacity-50"
+            >
+              {trabajando ? "Cerrando…" : "Sí, cerrar sin devolución"}
             </button>
           </div>
         </div>

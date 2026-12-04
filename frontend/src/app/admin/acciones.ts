@@ -6,6 +6,7 @@ import { cancelarSuscripcion, devolverPago, leerSuscripcion } from "@/lib/pagos/
 import { aplicarSuscripcion } from "@/lib/pagos/aplicar";
 import { avisarAdministradoras } from "@/lib/avisos";
 import { pagosDevolvibles } from "@/lib/datos/arrepentimientos";
+import { sincronizarCobros } from "@/lib/pagos/sincronizar";
 
 // Acciones del panel. La base revisa en cada una que seas administradora con el código del celular
 // (si no, no hace nada) y deja anotado quién hizo qué en el registro.
@@ -46,7 +47,14 @@ export async function devolverArrepentimiento(id: string): Promise<{ error: stri
   if (!pedido || !["confirmado", "error"].includes(pedido.estado)) return { error: "Este pedido ya no se puede devolver." };
   if (!pedido.usuario_id) return { error: "El pedido no tiene una cuenta asociada." };
 
+  // Antes de devolver, traemos de Mercado Pago los cobros que la base todavía no tenga.
+  if (!(await sincronizarCobros(supabase, pedido.usuario_id))) {
+    return { error: "No pudimos revisar los cobros en Mercado Pago. Probá de nuevo en unos minutos." };
+  }
   const pagos = await pagosDevolvibles(supabase, pedido.usuario_id, pedido.creado_en);
+  if (pagos.length === 0) {
+    return { error: "No hay cobros para devolver. Si no pagó nada, cerralo con «Cerrar sin devolución»." };
+  }
   let total = 0;
   const fallas: string[] = [];
   for (const p of pagos) {
@@ -112,6 +120,36 @@ export async function confirmarArrepentimientoAMano(id: string): Promise<{ error
     revalidatePath("/admin", "layout");
     return { error: "Quedó confirmado, pero no pudimos cancelar la suscripción en Mercado Pago. Cancelala a mano." };
   }
+  revalidatePath("/admin", "layout");
+  return null;
+}
+
+// Cerrar un pedido sin devolver nada: cuando no hay cobros (ya se le devolvió antes o nunca llegó a pagar).
+// La suscripción ya se canceló al confirmar el pedido.
+export async function cerrarSinDevolucion(id: string): Promise<{ error: string } | null> {
+  const supabase = await createClient();
+  const { data: pedido } = await supabase
+    .from("arrepentimientos")
+    .select("usuario_id, creado_en")
+    .eq("id", id)
+    .maybeSingle();
+  if (!pedido) return { error: "Este pedido ya no existe." };
+  if (pedido.usuario_id) {
+    // Antes de cerrar, revisamos en Mercado Pago: si hay un cobro, no se cierra, hay que devolverlo.
+    if (!(await sincronizarCobros(supabase, pedido.usuario_id))) {
+      return { error: "No pudimos revisar los cobros en Mercado Pago. Probá de nuevo en unos minutos." };
+    }
+    if ((await pagosDevolvibles(supabase, pedido.usuario_id, pedido.creado_en)).length > 0) {
+      revalidatePath("/admin", "layout");
+      return { error: "Encontramos un cobro para devolver. Recargá la página y usá «Aprobar y devolver»." };
+    }
+  }
+  const { error } = await supabase.rpc("admin_resolver_arrepentimiento", {
+    p_id: id,
+    p_estado: "atendido",
+    p_texto: "Cerrado sin devolución: no había cobros para devolver.",
+  });
+  if (error) return { error: "No pudimos cerrarlo. Volvé a entrar al panel y probá de nuevo." };
   revalidatePath("/admin", "layout");
   return null;
 }

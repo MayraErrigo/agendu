@@ -4,6 +4,7 @@
 import { createClient } from "@/lib/supabase/server";
 import { firmaValida, leerCobro, leerSuscripcion } from "@/lib/pagos/mercadopago";
 import { aplicarSuscripcion } from "@/lib/pagos/aplicar";
+import { avisarAdministradoras } from "@/lib/avisos";
 
 export async function POST(pedido: Request) {
   const url = new URL(pedido.url);
@@ -20,7 +21,14 @@ export async function POST(pedido: Request) {
     const supabase = await createClient();
 
     if (tipo === "subscription_preapproval") {
-      await aplicarSuscripcion(supabase, await leerSuscripcion(id));
+      const suscripcion = await leerSuscripcion(id);
+      const activas = await aplicarSuscripcion(supabase, suscripcion);
+      if (activas > 1) {
+        await avisarAdministradoras(
+          "Un alumno tiene dos suscripciones activas",
+          `La suscripción ${suscripcion.id} quedó activa y el alumno ya tenía otra. Se le está cobrando dos veces: cancelá una desde Mercado Pago y devolvé lo cobrado de más.`
+        );
+      }
     } else if (tipo === "subscription_authorized_payment") {
       const cobro = await leerCobro(id);
       const { error } = await supabase.rpc("registrar_pago", {

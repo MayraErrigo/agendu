@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { exigirAdmin } from "@/lib/datos/admin";
 import { pagosDevolvibles } from "@/lib/datos/arrepentimientos";
+import { sincronizarCobros } from "@/lib/pagos/sincronizar";
 import MarcoAdmin from "@/components/admin/MarcoAdmin";
 import { fechaHora } from "@/components/admin/Fecha";
 import AccionesArrepentimiento from "./AccionesArrepentimiento";
@@ -29,10 +30,10 @@ type Pedido = {
 const ESTADOS: Record<Pedido["estado"], { texto: string; clases: string }> = {
   error: { texto: "Devolución con error", clases: "bg-error-claro text-error" },
   confirmado: { texto: "Para revisar", clases: "bg-arena text-arena-tinta" },
-    pendiente: { texto: "Sin confirmar: escribile a su mail", clases: "bg-bloqueo text-bloqueo-tinta" },
+  pendiente: { texto: "Sin confirmar: escribile a su mail", clases: "bg-bloqueo text-bloqueo-tinta" },
   devuelto: { texto: "Devuelto", clases: "bg-acento-claro text-acento-hover" },
   rechazado: { texto: "Rechazado", clases: "bg-bloqueo text-bloqueo-tinta" },
-  atendido: { texto: "Atendido", clases: "bg-bloqueo text-bloqueo-tinta" },
+  atendido: { texto: "Cerrado sin devolución", clases: "bg-bloqueo text-bloqueo-tinta" },
 };
 const ORDEN = { error: 0, confirmado: 1, pendiente: 2, devuelto: 3, rechazado: 3, atendido: 3 };
 const DIA = 24 * 3600_000;
@@ -61,11 +62,28 @@ async function Lista({ searchParams }: { searchParams: Promise<{ ver?: string }>
     .limit(100);
   const pedidos = ((data ?? []) as Pedido[]).sort((a, b) => ORDEN[a.estado] - ORDEN[b.estado]);
 
-  // Para los controles: el primer pago de cada alumno y si ya tuvo una devolución antes.
+  // Antes de mostrar los pedidos para revisar, traemos de Mercado Pago los cobros que la base no tenga
+  // (por si el aviso del cobro llegó tarde o no llegó). Si Mercado Pago no responde, se avisa en la tarjeta.
+  const aRevisar = [
+    ...new Set(pedidos.filter((p) => p.estado === "confirmado" || p.estado === "error").map((p) => p.usuario_id)),
+  ].filter(Boolean) as string[];
+  const sinRevisar = new Set<string>();
+  await Promise.all(
+    aRevisar.map(async (u) => {
+      if (!(await sincronizarCobros(supabase, u))) sinRevisar.add(u);
+    })
+  );
+
+  // Para los controles: el primer pago (sin contar los ya devueltos) de cada alumno y si ya tuvo una devolución antes.
   const usuarios = [...new Set(pedidos.map((p) => p.usuario_id).filter(Boolean))] as string[];
   const [{ data: pagos }, { data: devueltos }] = await Promise.all([
     usuarios.length
-      ? supabase.from("pagos").select("usuario_id, fecha").in("usuario_id", usuarios).eq("estado", "approved")
+      ? supabase
+          .from("pagos")
+          .select("usuario_id, fecha")
+          .in("usuario_id", usuarios)
+          .eq("estado", "approved")
+          .eq("devuelto", false)
       : Promise.resolve({ data: [] as { usuario_id: string; fecha: string | null }[] }),
     usuarios.length
       ? supabase.from("arrepentimientos").select("id, usuario_id").in("usuario_id", usuarios).eq("estado", "devuelto")
@@ -128,8 +146,14 @@ async function Lista({ searchParams }: { searchParams: Promise<{ ver?: string }>
 
                   {(p.estado === "confirmado" || p.estado === "error") && (
                     <ul className="flex flex-col gap-1 text-sm">
+                      {p.usuario_id && sinRevisar.has(p.usuario_id) && (
+                        <li className="flex gap-2 font-semibold text-arena-tinta">
+                          <span aria-hidden="true">⚠</span>
+                          <span>No pudimos revisar Mercado Pago. Recargá en unos minutos antes de resolverlo.</span>
+                        </li>
+                      )}
                       <Control ok={dias !== null && dias <= 10}>
-                        {dias === null ? "No encontramos pagos de esta cuenta" : `Pidió a los ${dias} días del primer pago`}
+                        {dias === null ? "No encontramos pagos sin devolver de esta cuenta" : `Pidió a los ${dias} días del primer pago`}
                       </Control>
                       <Control ok={!yaDevuelto}>{yaDevuelto ? "Ya tuvo una devolución antes" : "Es su primera devolución"}</Control>
                       <Control ok={devolvibles.length > 0}>
@@ -146,6 +170,7 @@ async function Lista({ searchParams }: { searchParams: Promise<{ ver?: string }>
                   {p.estado === "rechazado" && p.motivo_rechazo && (
                     <p className="text-sm text-suave">Motivo del rechazo: {p.motivo_rechazo}</p>
                   )}
+                  {p.estado === "atendido" && p.motivo_rechazo && <p className="text-sm text-suave">{p.motivo_rechazo}</p>}
 
                   {(p.estado === "confirmado" || p.estado === "error" || p.estado === "pendiente") && (
                     <AccionesArrepentimiento
