@@ -76,11 +76,18 @@ export function leerCobro(id: string) {
 }
 
 // Todos los cobros de una suscripción (para no depender solo de los avisos de Mercado Pago).
+// Mercado Pago los devuelve de a páginas: pedimos página por página hasta tenerlos todos.
 export async function buscarCobros(suscripcionId: string): Promise<CobroMP[]> {
-  const r = await pedir<{ results?: CobroMP[] }>(
-    `/authorized_payments/search?preapproval_id=${encodeURIComponent(suscripcionId)}&limit=50`
-  );
-  return r.results ?? [];
+  const todos: CobroMP[] = [];
+  for (let vuelta = 0; vuelta < 20; vuelta++) {
+    const r = await pedir<{ results?: CobroMP[]; paging?: { total?: number } }>(
+      `/authorized_payments/search?preapproval_id=${encodeURIComponent(suscripcionId)}&offset=${todos.length}`
+    );
+    const pagina = r.results ?? [];
+    todos.push(...pagina);
+    if (pagina.length === 0 || todos.length >= (r.paging?.total ?? 0)) break;
+  }
+  return todos;
 }
 
 // Devuelve un pago completo. La "clave única" hace que, aunque se toque dos veces o se reintente,
