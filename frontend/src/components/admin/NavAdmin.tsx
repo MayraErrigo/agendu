@@ -9,14 +9,18 @@ const SECCIONES = [
   { href: "/admin/usuarios", texto: "Usuarios" },
   { href: "/admin/reportes", texto: "Reportes" },
   { href: "/admin/opiniones", texto: "Opiniones" },
-    { href: "/admin/arrepentimientos", texto: "Arrepentimientos" },
+  { href: "/admin/arrepentimientos", texto: "Arrepentimientos" },
   { href: "/admin/registro", texto: "Registro" },
 ];
 
 // El menú del panel. En el celular va arriba, como una fila de botones;
 // en la compu, a la izquierda, fijo, con las secciones una abajo de la otra.
 export default function NavAdmin() {
-  const actual = usePathname();
+  return <MenuAdmin actual={usePathname()} />;
+}
+
+// El menú en sí. "actual" es la dirección de la pantalla abierta (vacía mientras carga: ninguna sección marcada).
+export function MenuAdmin({ actual }: { actual: string }) {
   return (
     <aside className="border-b border-linea bg-superficie lg:sticky lg:top-0 lg:flex lg:h-dvh lg:w-60 lg:shrink-0 lg:flex-col lg:border-b-0 lg:border-r">
       <div className="flex items-center justify-between gap-3 px-5 pt-5 lg:block lg:px-6 lg:pt-8">
@@ -32,7 +36,8 @@ export default function NavAdmin() {
       </div>
       <nav aria-label="Panel" className="flex gap-1 overflow-x-auto px-4 py-3 lg:flex-1 lg:flex-col lg:px-4 lg:py-6">
         {SECCIONES.map((s) => {
-          const activa = actual === s.href;
+          // "Usuarios" queda marcado también dentro de la ficha de un alumno (/admin/usuarios/…).
+          const activa = s.href === "/admin" ? actual === s.href : actual === s.href || actual.startsWith(`${s.href}/`);
           return (
             <Link
               key={s.href}

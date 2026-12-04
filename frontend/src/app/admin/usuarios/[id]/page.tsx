@@ -98,6 +98,11 @@ function hace(valor: string | null | undefined): string {
   return `hace ${Math.floor(dias / 30)} meses`;
 }
 
+// ¿La fecha todavía no llegó?
+function esFutura(valor: string | null | undefined): boolean {
+  return valor ? new Date(valor).getTime() > Date.now() : false;
+}
+
 const pesos = (n: number) => `$${n.toLocaleString("es-AR", { maximumFractionDigits: 0 })}`;
 
 // Ficha de un alumno: quién es, cuánto usa Agendu y toda su historia de pagos y pedidos.
@@ -140,7 +145,7 @@ async function Contenido({ params }: { params: Promise<{ id: string }> }) {
 
   // ---- Situación de hoy (la suscripción más reciente que no quedó a medio pagar) ----
   const ultima = f.suscripciones.find((s) => s.estado !== "pending");
-  const vigente = ultima?.pago_hasta ? new Date(ultima.pago_hasta).getTime() > Date.now() : false;
+  const vigente = esFutura(ultima?.pago_hasta);
   let situacion: { texto: string; tono: Evento["tono"] };
   if (ultima?.estado === "authorized") {
     situacion = { texto: `Suscripción activa · se renueva el ${fecha(ultima.pago_hasta)}`, tono: "bien" };
