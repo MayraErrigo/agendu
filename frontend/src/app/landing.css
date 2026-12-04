@@ -131,7 +131,7 @@
   margin: 0;
   color: var(--color-suave);
   font-size: clamp(15px, 1.8vw, 18px);
-  max-width: 42ch;
+  max-width: 46ch;
   text-wrap: balance;
 }
 .lp-eyebrow {
@@ -558,7 +558,7 @@
 
 @media (max-width: 560px) {
   .lp-captions {
-    height: 196px;
+    height: 232px;
   }
   .lp-top .lp-btn-ghost {
     display: none;
@@ -566,4 +566,89 @@
   .lp-agenda {
     scale: 0.9;
   }
+}
+
+
+/* Palabra que rota en el título */
+.lp-rot {
+  display: inline-grid;
+  justify-items: start;
+  vertical-align: bottom;
+  color: var(--color-acento);
+  white-space: nowrap;
+  transition: width 0.22s ease;
+}
+.lp-rot span {
+  grid-area: 1 / 1;
+  opacity: 0;
+  transform: translateY(0.3em);
+  transition: opacity 0.22s ease, transform 0.22s ease;
+}
+.lp-rot span.lp-rot-on {
+  opacity: 1;
+  transform: none;
+}
+.lp-reduced .lp-rot,
+.lp-reduced .lp-rot span {
+  transition: none;
+}
+
+/* Preguntas frecuentes: un botón que abre todas */
+.lp-block.lp-faq-block {
+  padding-top: 0;
+}
+.lp-faq-all {
+  max-width: 760px;
+  margin: 0 auto;
+}
+.lp-faq-all summary {
+  cursor: pointer;
+  list-style: none;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  font-weight: 700;
+}
+.lp-faq-all summary::-webkit-details-marker {
+  display: none;
+}
+.lp-faq-all summary::after {
+  content: "+";
+  color: var(--color-acento);
+  font-size: 24px;
+  line-height: 1;
+  flex-shrink: 0;
+}
+.lp-faq-all details[open] > summary::after,
+.lp-faq-all[open] > summary::after {
+  content: "–";
+}
+.lp-faq-all > summary {
+  background: var(--color-superficie);
+  border: 2px solid var(--color-acento);
+  border-radius: 22px;
+  padding: 18px 24px;
+  font-size: 18px;
+}
+.lp-faq {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 12px;
+}
+.lp-faq details {
+  background: var(--color-superficie);
+  border: 1px solid var(--color-linea);
+  border-radius: 22px;
+  padding: 0 24px;
+}
+.lp-faq summary {
+  padding: 18px 0;
+  font-size: 16px;
+}
+.lp-faq details p {
+  margin: 0 0 18px;
+  color: var(--color-suave);
+  font-size: 15px;
 }

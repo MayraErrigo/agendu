@@ -27,9 +27,9 @@ export default function Landing() {
             <Link className="lp-btn lp-btn-ghost" href="/login">
               Iniciar sesión
             </Link>
-            <Link className="lp-btn lp-btn-primary" href="/login">
-              Empezar gratis
-            </Link>
+            <a className="lp-btn lp-btn-primary" href="#planes">
+              Conocé los planes
+            </a>
           </nav>
         </div>
       </header>
@@ -72,10 +72,10 @@ export default function Landing() {
                 <ul>
                   <li>Tu plan de estudios y tus correlativas</li>
                   <li>Avance, promedio y qué podés cursar y rendir</li>
-                             <li>Tareas, parciales y fechas en 2 materias por cuatrimestre</li>
+                  <li>Tareas, parciales y fechas en 2 materias por cuatrimestre</li>
                   <li>Hasta 7 archivos</li>
                   <li>Conectás la UV y ves cuántas fechas encontramos</li>
-                                  <li className="lp-no">Tareas, parciales y fechas en todas tus materias</li>
+                  <li className="lp-no">Tareas, parciales y fechas en todas tus materias</li>
                   <li className="lp-no">Archivos sin límite de cantidad</li>
                   <li className="lp-no">Traer tus fechas de la UV y mantenerlas al día</li>
                 </ul>
@@ -107,13 +107,55 @@ export default function Landing() {
             </Link>
           </div>
         </section>
+
+        <section className="lp-block lp-faq-block" id="preguntas">
+          <div className="lp-wrap">
+            <details className="lp-faq-all">
+              <summary>Preguntas frecuentes</summary>
+              <div className="lp-faq">
+                <Pregunta titulo="¿Qué suma el plan completo frente al gratis?">
+                  Tareas, parciales y fechas en todas tus materias, archivos y apuntes en todas, y tus fechas de la UV
+                  traídas y al día. El gratis llega a 2 materias por cuatrimestre y hasta 7 archivos.
+                </Pregunta>
+                <Pregunta titulo="¿Cuánto sale?">
+                  El plan completo sale{" "}
+                  <Suspense fallback="…">
+                    <PrecioTexto />
+                  </Suspense>{" "}
+                  por mes. El plan gratis es gratis para siempre.
+                </Pregunta>
+                <Pregunta titulo="¿Puedo cancelar?">
+                  Sí, cancelás cuando quieras desde la app. Y si te arrepentís dentro de los 10 días de contratarlo, te
+                  devolvemos todo lo que pagaste.
+                </Pregunta>
+                <Pregunta titulo="¿Tengo que cargar las fechas a mano?">
+                  Con el plan completo, tus fechas de la UV se traen y se mantienen al día.
+                </Pregunta>
+                <Pregunta titulo="¿Sirve para mi carrera?">
+                  Agendu carga las materias, correlativas y electivas del plan 2023, con el año y el cuatrimestre en que
+                  se cursa cada una en la FRC.
+                </Pregunta>
+                <Pregunta titulo="Ya uso el calendario del celu. ¿Para qué quiero Agendu?">
+                  Un calendario no conoce tu carrera. Agendu sabe tus correlativas, te muestra cuánto te falta y junta las
+                  tareas, parciales y apuntes de cada materia.
+                </Pregunta>
+                <Pregunta titulo="¿Funciona en el celu?">
+                  Sí. Es una web: la abrís desde el navegador del celu o de la compu.
+                </Pregunta>
+                <Pregunta titulo="¿Es una app oficial de la UTN?">
+                  No. Agendu es una aplicación independiente de la universidad.
+                </Pregunta>
+              </div>
+            </details>
+          </div>
+        </section>
       </main>
 
       <footer className="lp-footer">
         <div className="lp-wrap">
           <p className="lp-aviso">Agendu es una aplicación independiente de la universidad.</p>
           <nav aria-label="Legales" className="lp-legales">
-                     <Link href="/terminos">Términos</Link>
+            <Link href="/terminos">Términos</Link>
             <Link href="/privacidad">Privacidad</Link>
             <Link href="/arrepentimiento">Botón de arrepentimiento</Link>
           </nav>
@@ -132,6 +174,23 @@ async function Precio() {
     <span className="lp-price">
       ${Number(data.precio_ars).toLocaleString("es-AR", { maximumFractionDigits: 0 })} <small>por mes</small>
     </span>
+  );
+}
+
+// El precio solo, como texto (para las preguntas frecuentes).
+async function PrecioTexto() {
+  const supabase = await createClient();
+  const { data } = await supabase.from("precios").select("precio_ars").eq("id", "mensual").maybeSingle();
+  if (!data) return null;
+  return <>${Number(data.precio_ars).toLocaleString("es-AR", { maximumFractionDigits: 0 })}</>;
+}
+
+function Pregunta({ titulo, children }: { titulo: string; children: React.ReactNode }) {
+  return (
+    <details>
+      <summary>{titulo}</summary>
+      <p>{children}</p>
+    </details>
   );
 }
 

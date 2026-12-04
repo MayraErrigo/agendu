@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import Link from "next/link";
 
 // La historia con scroll de la landing: la agenda se abre, salen las materias,
 // arman el mapa de la carrera y se llena el anillo de avance.
@@ -14,6 +13,9 @@ const MATERIAS: [string, Estado][] = [
   ["Fluidos", "bloqueada"], ["Máquinas", "bloqueada"], ["Op. Unitarias", "bloqueada"], ["Inv. Operativa", "bloqueada"], ["Proyecto Final", "bloqueada"],
 ];
 type Estado = "aprobada" | "regular" | "cursando" | "disponible" | "bloqueada";
+
+// Palabras que van rotando en el título.
+const PALABRAS = ["parciales", "entregas", "correlativas", "mesas"];
 
 const PORCENTAJE = 31;
 const CIRCUNFERENCIA = 163.4;
@@ -35,6 +37,34 @@ const mezclar = (a: number, b: number, t: number) => a + (b - a) * t;
 
 export default function Historia() {
   const raiz = useRef<HTMLDivElement>(null);
+  const rota = useRef<HTMLSpanElement>(null);
+
+  // La palabra del título cambia cada 1,3 segundos (si la persona no pidió menos movimiento).
+  useEffect(() => {
+    const caja = rota.current;
+    if (!caja) return;
+    const palabras = Array.from(caja.children) as HTMLSpanElement[];
+    let actual = 0;
+    const ajustar = () => {
+      caja.style.width = `${palabras[actual].offsetWidth}px`;
+    };
+    ajustar();
+    document.fonts?.ready.then(ajustar);
+    window.addEventListener("resize", ajustar);
+    const quieto = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
+    const reloj = quieto
+      ? undefined
+      : window.setInterval(() => {
+          palabras[actual].classList.remove("lp-rot-on");
+          actual = (actual + 1) % palabras.length;
+          palabras[actual].classList.add("lp-rot-on");
+          ajustar();
+        }, 1300);
+    return () => {
+      window.removeEventListener("resize", ajustar);
+      if (reloj) window.clearInterval(reloj);
+    };
+  }, []);
 
   useEffect(() => {
     const story = raiz.current;
@@ -172,14 +202,28 @@ export default function Historia() {
       <div className="lp-stage">
         <div className="lp-captions">
           <div className="lp-cap lp-first">
-            <span className="lp-eyebrow">Para estudiantes de la UTN</span>
-            <h1>Tu carrera entera, organizada en un solo lugar</h1>
-            <p>Elegí tu carrera y en dos minutos ves cuánto te falta para recibirte.</p>
+            <span className="lp-eyebrow">App para estudiantes de la UTN</span>
+            <h1 aria-label="Tus parciales, entregas, correlativas y mesas en una sola pantalla">
+              Tus{" "}
+              <span className="lp-rot" ref={rota} aria-hidden="true">
+                {PALABRAS.map((p, i) => (
+                  <span key={p} className={i === 0 ? "lp-rot-on" : undefined}>
+                    {p}
+                  </span>
+                ))}
+              </span>
+              <br />
+              en una sola pantalla
+            </h1>
+            <p>
+              Trae tus fechas del Aula Virtual, te muestra qué podés cursar y cuánto te falta, y guarda tus notas y
+              apuntes por materia.
+            </p>
           </div>
           <div className="lp-cap">
             <span className="lp-eyebrow">Tu plan de estudios</span>
             <h2>Todas tus materias, ya cargadas</h2>
-            <p>Elegís tu universidad, carrera y plan. No tenés que armar nada desde cero.</p>
+            <p>Elegís tu universidad, carrera y plan. En cada materia guardás tus notas, parciales, tareas y archivos adjuntos.</p>
           </div>
           <div className="lp-cap">
             <span className="lp-eyebrow">El mapa de tu carrera</span>
@@ -197,11 +241,11 @@ export default function Historia() {
             <p>Las materias habilitadas se marcan solas cuando cumplís las correlativas.</p>
           </div>
           <div className="lp-cap">
-            <h2>Empezá gratis</h2>
-            <p>Tu plan, tus correlativas y tu avance son gratis para siempre.</p>
-            <Link className="lp-btn lp-btn-primary" href="/login">
-              Crear mi cuenta
-            </Link>
+            <h2>Llevá tu cursada completa con agendu</h2>
+            <p>Fechas, tareas, notas y apuntes.</p>
+            <a className="lp-btn lp-btn-primary" href="#planes">
+              Conocé los planes
+            </a>
           </div>
         </div>
 
