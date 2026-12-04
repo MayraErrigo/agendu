@@ -3,7 +3,7 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { exigirAdmin } from "@/lib/datos/admin";
 import { pagosDevolvibles } from "@/lib/datos/arrepentimientos";
-import { sincronizarCobros } from "@/lib/pagos/sincronizar";
+import { revisarCobros } from "@/lib/pagos/sincronizar";
 import MarcoAdmin from "@/components/admin/MarcoAdmin";
 import { fechaHora } from "@/components/admin/Fecha";
 import AccionesArrepentimiento from "./AccionesArrepentimiento";
@@ -67,10 +67,11 @@ async function Lista({ searchParams }: { searchParams: Promise<{ ver?: string }>
   const aRevisar = [
     ...new Set(pedidos.filter((p) => p.estado === "confirmado" || p.estado === "error").map((p) => p.usuario_id)),
   ].filter(Boolean) as string[];
-  const sinRevisar = new Set<string>();
+  const sinRevisar = new Map<string, string>(); // alumno → por qué no se pudo revisar
   await Promise.all(
     aRevisar.map(async (u) => {
-      if (!(await sincronizarCobros(supabase, u))) sinRevisar.add(u);
+      const motivo = await revisarCobros(supabase, u);
+      if (motivo) sinRevisar.set(u, motivo);
     })
   );
 
@@ -149,7 +150,10 @@ async function Lista({ searchParams }: { searchParams: Promise<{ ver?: string }>
                       {p.usuario_id && sinRevisar.has(p.usuario_id) && (
                         <li className="flex gap-2 font-semibold text-arena-tinta">
                           <span aria-hidden="true">⚠</span>
-                          <span>No pudimos revisar Mercado Pago. Recargá en unos minutos antes de resolverlo.</span>
+                          <span className="flex flex-col gap-1">
+                            No pudimos revisar Mercado Pago. Recargá en unos minutos antes de resolverlo.
+                            <span className="break-all font-mono text-xs font-normal">{sinRevisar.get(p.usuario_id)}</span>
+                          </span>
                         </li>
                       )}
                       <Control ok={dias !== null && dias <= 10}>
