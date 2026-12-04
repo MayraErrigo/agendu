@@ -46,6 +46,7 @@ function situacion(u: Usuario): string | null {
 }
 
 // Usuarios: buscar por mail o nombre, ver su suscripción y cambiar el plan a mano.
+// Tocando el nombre se abre la ficha del alumno.
 export default function UsuariosPage({ searchParams }: { searchParams: Promise<{ q?: string; ver?: string }> }) {
   return (
     <MarcoAdmin titulo="Usuarios">
@@ -117,7 +118,9 @@ async function Lista({ searchParams }: { searchParams: Promise<{ q?: string; ver
             {usuarios.map((u) => (
               <li key={u.id} className="flex flex-col gap-3 rounded-2xl bg-superficie p-4 shadow-sm">
                 <div className="flex min-w-0 flex-col gap-0.5">
-                  <span className="font-semibold">{u.nombre || "Sin nombre"}</span>
+                  <Link href={`/admin/usuarios/${u.id}`} className="font-semibold text-acento hover:underline">
+                    {u.nombre || "Sin nombre"} →
+                  </Link>
                   <span className="break-all text-sm text-suave">{u.email}</span>
                   <span className="text-xs text-suave">
                     {u.plan_estudio ?? "Sin carrera"} · alta el {fecha(u.creado_en)}
@@ -145,7 +148,11 @@ async function Lista({ searchParams }: { searchParams: Promise<{ q?: string; ver
               <tbody className="divide-y divide-linea">
                 {usuarios.map((u) => (
                   <tr key={u.id} className="align-top">
-                    <td className="px-4 py-3 font-semibold">{u.nombre || "Sin nombre"}</td>
+                    <td className="px-4 py-3 font-semibold">
+                      <Link href={`/admin/usuarios/${u.id}`} className="text-acento hover:underline">
+                        {u.nombre || "Sin nombre"}
+                      </Link>
+                    </td>
                     <td className="break-all px-4 py-3 text-suave">{u.email}</td>
                     <td className="px-4 py-3 text-suave">{u.plan_estudio ?? "Sin carrera"}</td>
                     <td className="whitespace-nowrap px-4 py-3 text-suave">{fechaHora(u.creado_en)}</td>

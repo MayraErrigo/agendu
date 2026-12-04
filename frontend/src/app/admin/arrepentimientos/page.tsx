@@ -138,7 +138,17 @@ async function Lista({ searchParams }: { searchParams: Promise<{ ver?: string }>
                     <span className={`rounded-full px-2.5 py-1 text-xs font-bold ${estado.clases}`}>{estado.texto}</span>
                   </div>
                   <div className="flex flex-col gap-0.5 text-sm">
-                    <span className="break-all">{p.email}</span>
+                    <span className="break-all">
+                      {p.email}
+                      {p.usuario_id && (
+                        <>
+                          {" · "}
+                          <Link href={`/admin/usuarios/${p.usuario_id}`} className="font-semibold text-acento hover:underline">
+                            Ver ficha →
+                          </Link>
+                        </>
+                      )}
+                    </span>
                     <span className="text-suave">Pedido: {fechaHora(p.creado_en)}</span>
                     {p.confirmado_en && <span className="text-suave">Confirmado: {fechaHora(p.confirmado_en)}</span>}
                     {p.resuelto_en && <span className="text-suave">Resuelto: {fechaHora(p.resuelto_en)}</span>}

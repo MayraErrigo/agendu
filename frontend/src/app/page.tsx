@@ -24,9 +24,15 @@ export default function Landing() {
             </span>
           </Link>
           <nav aria-label="Cuenta" className="lp-nav">
-            <Link className="lp-btn lp-btn-ghost" href="/login">
-              Iniciar sesión
-            </Link>
+            <Suspense
+              fallback={
+                <Link className="lp-btn lp-btn-ghost" href="/login">
+                  Iniciar sesión
+                </Link>
+              }
+            >
+              <BotonCuenta />
+            </Suspense>
             <a className="lp-btn lp-btn-primary" href="#planes">
               Conocé los planes
             </a>
@@ -100,11 +106,9 @@ export default function Landing() {
 
         <section className="lp-block" id="empezar">
           <div className="lp-wrap lp-closing">
-            <h2>Empezá con tu carrera</h2>
-            <p className="lp-lead">Creá tu cuenta, elegí tu carrera y en dos minutos ves cuánto te falta para recibirte.</p>
-            <Link className="lp-btn lp-btn-primary" href="/login">
-              Crear mi cuenta
-            </Link>
+            <Suspense fallback={<CierreSinSesion />}>
+              <Cierre />
+            </Suspense>
           </div>
         </section>
 
@@ -162,6 +166,57 @@ export default function Landing() {
         </div>
       </footer>
     </div>
+  );
+}
+
+// ¿Tiene la sesión iniciada? (lee la cookie de sesión; no consulta a Supabase)
+async function conSesion(): Promise<boolean> {
+  const supabase = await createClient();
+  const { data } = await supabase.auth.getSession();
+  return Boolean(data.session);
+}
+
+// Arriba a la derecha: "Iniciar sesión", o "Ir a la app" si ya entró.
+async function BotonCuenta() {
+  if (await conSesion()) {
+    return (
+      <Link className="lp-btn lp-btn-ghost" href="/app">
+        Ir a la app →
+      </Link>
+    );
+  }
+  return (
+    <Link className="lp-btn lp-btn-ghost" href="/login">
+      Iniciar sesión
+    </Link>
+  );
+}
+
+// El bloque final: invita a crear la cuenta, o a volver a la app si ya entró.
+async function Cierre() {
+  if (await conSesion()) {
+    return (
+      <>
+        <h2>Tu carrera te espera</h2>
+        <p className="lp-lead">Seguí con tu carrera donde la dejaste.</p>
+        <Link className="lp-btn lp-btn-primary" href="/app">
+          Ir a la app →
+        </Link>
+      </>
+    );
+  }
+  return <CierreSinSesion />;
+}
+
+function CierreSinSesion() {
+  return (
+    <>
+      <h2>Empezá con tu carrera</h2>
+      <p className="lp-lead">Creá tu cuenta, elegí tu carrera y en dos minutos ves cuánto te falta para recibirte.</p>
+      <Link className="lp-btn lp-btn-primary" href="/login">
+        Crear mi cuenta
+      </Link>
+    </>
   );
 }
 
