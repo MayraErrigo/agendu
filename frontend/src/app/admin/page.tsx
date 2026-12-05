@@ -42,12 +42,15 @@ function hace(valor: string): string {
   return `hace ${dias} días`;
 }
 
-// "+12 frente al mes pasado", "igual que el mes pasado", "−3 frente al mes pasado".
+// "3 más que el mes pasado", "igual que el mes pasado", "4 menos que el mes pasado".
 function comparacion(ahora: number, antes: number, formato: (n: number) => string = String): string {
   const diferencia = ahora - antes;
   if (diferencia === 0) return "igual que el mes pasado";
-  return `${diferencia > 0 ? "+" : "−"}${formato(Math.abs(diferencia))} frente al mes pasado`;
+  return `${formato(Math.abs(diferencia))} ${diferencia > 0 ? "más" : "menos"} que el mes pasado`;
 }
+
+// "1 nuevo", "3 nuevos".
+const nuevos = (n: number) => `${n} ${n === 1 ? "nuevo" : "nuevos"} este mes`;
 
 // "30/11", el lunes de cada semana.
 function diaMes(iso: string): string {
@@ -100,7 +103,7 @@ async function Resumen() {
     pendientes.push({
       texto: m.pausados === 1 ? "1 alumno con la suscripción pausada" : `${m.pausados} alumnos con la suscripción pausada`,
       detalle: "Mercado Pago no pudo cobrarles. Van a perder el plan completo si no se resuelve.",
-      href: "/admin/usuarios?ver=completo",
+      href: "/admin/usuarios?ver=problema",
       tono: "amarillo",
     });
   }
@@ -163,7 +166,7 @@ async function Resumen() {
           <Grande
             titulo="Usuarios"
             valor={m.usuarios.toLocaleString("es-AR")}
-            nota={`${m.altas_mes} nuevos este mes · ${comparacion(m.altas_mes, m.altas_mes_anterior)}`}
+            nota={`${nuevos(m.altas_mes)} (${comparacion(m.altas_mes, m.altas_mes_anterior)})`}
             href="/admin/usuarios"
           />
           <Grande
@@ -174,8 +177,8 @@ async function Resumen() {
           <Grande
             titulo="Suscriptos pagando"
             valor={m.suscriptos.toLocaleString("es-AR")}
-            nota={`${m.suscripciones_mes} nuevos este mes`}
-            href="/admin/usuarios?ver=completo"
+            nota={nuevos(m.suscripciones_mes)}
+            href="/admin/usuarios?ver=pagando"
           />
           <Grande
             titulo="Ingresos del mes"
