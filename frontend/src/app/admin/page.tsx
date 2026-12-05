@@ -275,4 +275,4 @@ function Chico({ titulo, valor, nota }: { titulo: string; valor: string; nota: s
       <span className="text-xs text-suave">{nota}</span>
     </div>
   );
-}
+};

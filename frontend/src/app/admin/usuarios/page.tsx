@@ -186,7 +186,7 @@ async function Lista({ searchParams }: { searchParams: Promise<{ q?: string; ver
                     {u.carrera ?? "Sin carrera"} · alta el {fecha(u.creado_en)} · entró {hace(u.ultimo_ingreso)}
                   </span>
                 </Link>
-                <CambiarPlan usuarioId={u.id} plan={u.plan === "completo" ? "completo" : "gratis"} />
+                <CambiarPlan usuarioId={u.id} plan={u.plan === "completo" ? "completo" : "gratis"} sinEtiqueta />
               </li>
             ))}
           </ul>
@@ -201,7 +201,7 @@ async function Lista({ searchParams }: { searchParams: Promise<{ q?: string; ver
                   <th scope="col" className="px-4 py-3 font-semibold">Alta</th>
                   <th scope="col" className="px-4 py-3 font-semibold">Último ingreso</th>
                   <th scope="col" className="px-4 py-3 font-semibold">Situación</th>
-                  <th scope="col" className="px-4 py-3 text-right font-semibold">Plan</th>
+                  <th scope="col" className="px-4 py-3 text-right font-semibold">Cambiar plan</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-linea">
@@ -221,7 +221,7 @@ async function Lista({ searchParams }: { searchParams: Promise<{ q?: string; ver
                     </td>
                     <td className="px-4 py-3">
                       <div className="flex justify-end">
-                        <CambiarPlan usuarioId={u.id} plan={u.plan === "completo" ? "completo" : "gratis"} />
+                        <CambiarPlan usuarioId={u.id} plan={u.plan === "completo" ? "completo" : "gratis"} sinEtiqueta />
                       </div>
                     </td>
                   </tr>
